@@ -612,3 +612,23 @@ Object.assign(T.uk, {
   more: "Детальніше в розділі «Як це працює» ↓",
   rlabel: "Результат на демо-даних",
 });
+
+// Slides from the solution presentation (Czech comes from the HTML).
+Object.assign(T.en, {
+  galh: "From the solution presentation",
+  gal1: "One ticket ID links Confluence, Jira, Git and AI tools.",
+  gal2: "Where AI can help in the development process.",
+  gal3: "How tickets move through a Jira sprint – statuses mark the steps.",
+});
+Object.assign(T.de, {
+  galh: "Aus der Lösungspräsentation",
+  gal1: "Eine Ticket-ID verbindet Confluence, Jira, Git und KI-Tools.",
+  gal2: "Wo KI im Entwicklungsprozess helfen kann.",
+  gal3: "Wie Tickets einen Jira-Sprint durchlaufen – die Status markieren die Schritte.",
+});
+Object.assign(T.uk, {
+  galh: "З презентації рішення",
+  gal1: "Один ID задачі пов'язує Confluence, Jira, Git та інструменти ШІ.",
+  gal2: "Де в процесі розробки може допомогти ШІ.",
+  gal3: "Як задачі проходять спринт у Jira — статуси є межами кроків.",
+});

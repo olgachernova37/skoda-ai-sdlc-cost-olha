@@ -1367,3 +1367,47 @@ footer a {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Slides from the solution presentation (in "How it works") */
+.gh {
+  margin: 4px 0 12px;
+}
+.gal {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 28px;
+}
+.gal figure {
+  margin: 0;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.gal .g-wide {
+  grid-column: 1 / -1;
+}
+.gal a {
+  display: block;
+}
+.gal img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+.gal .g-wide img {
+  max-width: 994px;
+  margin: 0 auto;
+}
+.gal figcaption {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--mut);
+}
+@media (max-width: 760px) {
+  .gal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
