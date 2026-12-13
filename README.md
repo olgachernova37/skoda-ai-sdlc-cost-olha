@@ -2,7 +2,19 @@
 
 How much does each step of software development really cost: people's time, waiting and AI?
 
-Ticket X-Ray is a small prototype that takes events from Jira, Git and AI tools, all tagged with the same ticket ID, and shows for each step of a ticket:
+Live demo: https://skoda-ai-sdlc-cost-olha.vercel.app
+
+## The problem
+
+- Time in Jira isn't real work: worklogs are typed in by hand.
+- A ticket can stay open for weeks while nobody works on it.
+- Work and waiting (dependencies, approvals, test queues, interruptions) are mixed together.
+- Token, infrastructure and licence costs show what AI costs, not what a whole step cost.
+- Nobody knows how much time and money AI saves, or adds.
+
+## The approach
+
+Ticket X-Ray takes events from Jira, Git and AI tools, all tagged with the same ticket ID, and shows for each step of a ticket:
 
 - **active work time**, measured from events (commits, reviews, AI prompts, tests), not from hours typed in by hand;
 - **waiting time**, meaning the step is open but nobody is working on it;
@@ -22,9 +34,22 @@ The page works in Czech, English, German and Ukrainian.
 | **Cost** | hours × rate + tokens × price; waiting is shown separately |
 | **AI** | every prompt starts with the ticket ID, so AI usage lands in the right step |
 
+## Project structure
+
+```
+index.html        page markup (the Czech texts live here)
+css/styles.css    all styles
+js/i18n.js        texts in English, German and Ukrainian
+js/data.js        sample data: 5 tickets with their events
+js/app.js         measurement logic and rendering
+assets/           illustrations and the author photo
+```
+
+Plain HTML, CSS and JavaScript: no framework, no build step.
+
 ## Run it
 
-It is a single static file with no build step. Open `index.html` in a browser, or deploy the folder to any static host (Vercel, GitHub Pages).
+Open `index.html` in a browser, or serve the folder with any static host (Vercel, GitHub Pages).
 
 ## Author
 

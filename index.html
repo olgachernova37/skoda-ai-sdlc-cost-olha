@@ -7,132 +7,49 @@
 <meta name="claude:search" content="A prototype dashboard that measures what each step of a software ticket really costs: active work time, waiting time, people cost and AI token cost. Dark glass cards show key figures, a bar chart of waiting by step, a cost donut, a ticket timeline, daily activity bars, a ticket list and ticket details, in Czech, English, German and Ukrainian. Also called an SDLC cost dashboard or development time tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light;--bg:#ffffff;--panel:#fdf9f4;--beige:#f6e7d8;--line:#eadfd2;--bd:#eadfd2;--ink:#1f2a37;--mut:#5d6878;--blue:#3a78c9;--yel:#f2a93b;--grn:#2e9d5e;--red:#d0453f;--head:Unbounded,Onest,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--acc:#3a78c9;--dev:#3a78c9;--review:#f2a93b;--test:#86b3ea;--ai:#a9b2bd;--gry:#dde2e8}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;color:var(--ink);font:16px/1.6 Onest,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;background:#ffffff;min-height:100vh}
-.w{max-width:1320px;margin:0 auto;padding:0 18px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px 22px}
-.mono{font-family:var(--mono)}
-h1{font-family:var(--head);font-size:clamp(26px,3.1vw,40px);line-height:1.12;font-weight:600;letter-spacing:-.01em;margin:0 0 16px;max-width:22ch}
-h2{font-family:var(--head);font-size:clamp(19px,1.9vw,22px);line-height:1.2;font-weight:500;margin:0 0 14px}
-h3{font-size:17px;font-weight:600;margin:0 0 4px}
-p{margin:0 0 12px}.mut{color:var(--mut)}.sm{font-size:14px}
-button,input,textarea{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.chip{display:inline-flex;align-items:center;gap:4px;border-radius:3px;padding:1px 7px;font:500 12px/1.6 var(--mono);border:1px solid #d9cfc3;color:var(--ink);white-space:nowrap}
-.chip.g{border-color:rgba(46,157,94,.55);color:var(--grn)}.chip.o{border-color:rgba(208,69,63,.55);color:var(--red)}
-pre,.scroll{overflow-x:auto}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
-<style>
-.top{border-bottom:1px solid var(--line);margin-bottom:20px}
-.bar{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap;padding:12px 0}
-.brand{font-weight:600;font-size:18px;display:flex;align-items:center;gap:10px;margin-right:auto}
-.logo{width:32px;height:32px;border-radius:4px;background:var(--acc);display:grid;place-items:center;color:#fff;font-weight:600;font-size:16px}
-.nav{display:flex;gap:4px;flex-wrap:wrap}
-.nav a{color:var(--ink);text-decoration:none;font-size:14px;padding:9px 12px;border-radius:3px}
-.nav a:hover{background:rgba(31,42,55,.06)}
-.langs{display:flex;gap:4px}
-.langs button{border:0;background:none;min-width:40px;min-height:40px;border-radius:3px;cursor:pointer;font:500 13px var(--mono);color:var(--mut)}
-.langs button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
-@media(max-width:760px){.nav{display:none}}
-</style>
 <header class="top"><div class="w"><div class="bar">
   <div class="brand"><span class="logo" aria-hidden="true">X</span>Ticket X-Ray</div>
-  <nav class="nav"><a href="#overview" data-i="nav1">Přehled</a><a href="#detail" data-i="nav2">Detail úkolu</a><a href="#how" data-i="nav3">Jak to funguje</a></nav>
+  <nav class="nav"><a href="#problem" data-i="nav0">Problém</a><a href="#overview" data-i="nav1">Přehled</a><a href="#detail" data-i="nav2">Detail úkolu</a><a href="#how" data-i="nav3">Jak to funguje</a></nav>
   <div class="langs" role="group" aria-label="Language"><button type="button" data-lang="cs" aria-pressed="true">CS</button><button type="button" data-lang="en" aria-pressed="false">EN</button><button type="button" data-lang="de" aria-pressed="false">DE</button><button type="button" data-lang="uk" aria-pressed="false">UA</button></div>
 </div></div></header>
 
-<style>
-.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:stretch}
-.main,.side{display:grid;gap:16px;align-content:start}
-.side{grid-template-rows:auto auto auto minmax(0,1fr);align-content:stretch}
-.pic{padding:10px;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.pic svg{width:100%;height:100%;max-height:100%;display:block}
-@media(max-width:1020px){.pic{display:none}}
-@media(max-width:1020px){.grid{grid-template-columns:minmax(0,1fr)}}
-.hero .tag{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;color:var(--mut);margin-bottom:14px}
-.lead{max-width:62ch;color:#3b4656;font-size:17px;margin:0}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 28px;align-items:center;padding:28px;background:#fff}
-.art{width:100%;height:auto;display:block}
-.top2{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px}
-@media(max-width:760px){.top2{grid-template-columns:minmax(0,1fr)}}
-.gauge{border:1px solid #eadfd2;border-radius:6px;background:#fbf1e6;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
-.gauge svg{width:100%;max-width:300px;margin:0 auto;display:block}
-.gauge p{margin:0;color:var(--ink);font-size:15px;text-align:center}
-.slg{display:flex;justify-content:center;gap:16px;font:13px var(--mono);color:var(--mut)}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);padding:20px}.art{max-width:460px;margin:0 auto}}
-.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--panel);border:1px solid var(--line);border-radius:6px}
-.kpi{padding:16px 20px}
-.kpi:nth-child(even){border-left:1px solid var(--line)}.kpi:nth-child(n+3){border-top:1px solid var(--line)}
-.kpi{display:flex;flex-direction:column;justify-content:center}
-.kpi .l{font-size:14px;color:var(--mut);margin-bottom:4px}
-.kpi .v{font-size:clamp(24px,2.3vw,30px);font-weight:700;letter-spacing:-.01em;line-height:1.15;font-variant-numeric:tabular-nums;margin-bottom:8px}
-.kpi.hot .v{color:var(--red)}
+<section class="w intro" id="problem">
+  <div class="card prob">
+    <div>
+      <h1 data-i="ph1">Kolik skutečně stojí krok vývoje s AI? Dnes to nikdo neví.</h1>
+      <p class="lead" data-i="plead">Týmy používají GitHub Copilot, Claude Code a další nástroje AI. Data jsou v Jiře, Confluence, Gitu i v lozích AI – ale neukazují, kolik času a peněz stojí jednotlivé kroky vývoje.</p>
+      <ol class="plist">
+        <li><b data-i="p1h">Čas v Jiře není skutečná práce</b><span data-i="p1">Worklogy se zapisují ručně a často nepřesně.</span></li>
+        <li><b data-i="p2h">Otevřený úkol ≠ práce</b><span data-i="p2">Úkol může být otevřený týdny, i když na něm nikdo nepracuje.</span></li>
+        <li><b data-i="p3h">Práce a čekání se míchají</b><span data-i="p3">Závislosti, schvalování, fronty na testy, priority a přerušení vypadají v Jiře jako práce.</span></li>
+        <li><b data-i="p4h">Cena AI není cena kroku</b><span data-i="p4">Tokeny, infrastruktura a licence ukazují, kolik stojí AI – ne kolik stál celý krok.</span></li>
+        <li><b data-i="p5h">Přínos AI nikdo nezná</b><span data-i="p5">Nevíme, kolik času a peněz AI ušetří – nebo naopak přidá.</span></li>
+      </ol>
+    </div>
+    <img class="art" src="assets/hero.svg" width="520" height="360" alt="Člověk a AI asistent pracují na jednom úkolu" data-i-alt="art">
+  </div>
+  <div class="card sol">
+    <div class="solh"><h2 data-i="sh">Jak to řešíme</h2><p data-i="slead">Jedno ID úkolu propojí Jiru, Git a nástroje AI. Z událostí pak spočítáme práci, čekání a cenu každého kroku.</p></div>
+    <ol class="steps">
+      <li><b data-i="s1h">Jedno ID všude</b><span data-i="s1">Commity, pull requesty a prompty AI nesou ID úkolu z Jiry.</span></li>
+      <li><b data-i="s2h">Práce z událostí</b><span data-i="s2">Události do 30 minut od sebe tvoří jeden úsek práce. Nic se nezapisuje ručně.</span></li>
+      <li><b data-i="s3h">Čekání zvlášť</b><span data-i="s3">Čas kroku mínus práce = čekání. Úzké místo je hned vidět.</span></li>
+      <li><b data-i="s4h">Cena a pilot</b><span data-i="s4">Hodiny × sazba + tokeny × cena. Pak pilot s AI tam, kde se nejvíc čeká.</span></li>
+    </ol>
+    <a class="more" href="#how" data-i="more">Podrobnosti v sekci Jak to funguje ↓</a>
+  </div>
+</section>
 
-@media(max-width:420px){.kpi .v{font-size:22px}}
-.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-@media(max-width:760px){.duo{grid-template-columns:minmax(0,1fr)}}
-.ch{position:relative;height:210px;margin-top:10px}
-.gl{position:absolute;left:44px;right:0;border-top:1px dashed rgba(31,42,55,.09)}
-.gl span{position:absolute;left:-44px;top:-9px;font-size:11px;color:var(--mut);width:40px;text-align:right}
-.cols{position:absolute;left:52px;right:4px;top:0;bottom:0;display:flex;align-items:flex-end;gap:6%}
-.col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
-.col .b{width:100%;max-width:64px;border-radius:2px 2px 0 0;min-height:3px}
-.col .vl{font-size:12px;font-weight:600;margin-bottom:4px;white-space:nowrap}
-.xl{display:flex;gap:6%;margin-left:52px;margin-right:4px;margin-top:8px}
-.xl div{flex:1;text-align:center;font-size:12px;color:var(--mut);line-height:1.3}
-.xl b{display:block;color:var(--ink);font-weight:500;font-size:13px}
-.don{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:8px}
-.don svg{width:170px;height:170px;flex:none}
-.don ul{list-style:none;margin:0;padding:0;flex:1;min-width:170px;display:grid;gap:10px}
-.don li{display:flex;justify-content:space-between;gap:10px;font-size:14px}
-.don li span:first-child{display:flex;align-items:center;gap:8px}
-.don i{width:9px;height:9px;border-radius:50%;display:inline-block}
-.don b{font-variant-numeric:tabular-nums}
-</style>
 <main class="w grid" id="overview">
  <div class="main">
-  <div class="card hero"><div class="htxt">
-    <h1 id="h1">Úkoly nejvíc času stráví čekáním na code review</h1>
-    <p class="lead" data-i="problem">Úkol v Jiře může být otevřený tři týdny – to ale neznamená tři týdny práce. Většinu času čeká na review, testování nebo jiný tým. A cena tokenů ukazuje, kolik stojí AI, ne kolik stál celý krok. Tento prototyp to rozkládá na jednotlivé kroky.</p>
-    <p class="mut sm" id="hsub" style="margin:14px 0 0"></p>
-  </div>
-  <svg class="art" viewBox="0 0 520 360" role="img" aria-labelledby="artT"><title id="artT" data-i="art">Člověk a AI asistent pracují na jednom úkolu</title>
-<circle cx="150" cy="190" r="118" fill="#f6e7d8"/><circle cx="388" cy="208" r="124" fill="#f6e7d8"/><circle cx="455" cy="62" r="20" fill="#f6e7d8"/><circle cx="40" cy="96" r="12" fill="#f6e7d8"/><circle cx="492" cy="300" r="9" fill="#f6e7d8"/>
-<g transform="translate(84 58)"><circle r="25" fill="#3a78c9"/><text y="6" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="16" font-weight="500" fill="#fff">&lt;/&gt;</text></g>
-<g transform="translate(176 24)"><rect width="176" height="88" rx="10" fill="#fff" stroke="#1f2a37" stroke-width="3"/><text x="16" y="29" font-family="JetBrains Mono,monospace" font-size="15" font-weight="500" fill="#3a78c9">HMI-102</text><rect x="16" y="44" width="12" height="12" rx="6" fill="#2e9d5e"/><rect x="31" y="44" width="129" height="12" rx="6" fill="#d0453f"/><text x="16" y="76" font-family="JetBrains Mono,monospace" font-size="11" fill="#5d6878">4 %</text><text x="160" y="76" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="11" fill="#5d6878">96 %</text></g>
-<g transform="translate(382 36)" stroke="#1f2a37" stroke-width="3" stroke-linecap="round" fill="none"><path d="M0 0h34M0 58h34M5 0c0 18 24 20 24 29S5 40 5 58M29 0c0 18-24 20-24 29s24 11 24 29"/><path d="M11 11h12l-6 8z" fill="#f2a93b" stroke="none"/><path d="M9 52h16l-8-11z" fill="#f2a93b" stroke="none"/></g>
-<line x1="34" y1="318" x2="486" y2="318" stroke="#1f2a37" stroke-width="6" stroke-linecap="round"/>
-<rect x="198" y="164" width="150" height="102" rx="8" fill="#1f2a37"/>
-<g stroke-linecap="round" stroke-width="5"><path d="M214 186h26" stroke="#f2a93b"/><path d="M248 186h50" stroke="#c9d2dc"/><path d="M224 202h40" stroke="#f2a93b"/><path d="M272 202h20" stroke="#fff"/><path d="M224 218h26" stroke="#c9d2dc"/><path d="M258 218h60" stroke="#f2a93b"/><path d="M214 234h24" stroke="#86b3ea"/><path d="M246 234h36" stroke="#c9d2dc"/><path d="M224 250h76" stroke="#f2a93b"/></g>
-<rect x="266" y="266" width="16" height="34" fill="#1f2a37"/><rect x="246" y="298" width="56" height="9" rx="4" fill="#1f2a37"/>
-<path d="M66 318c0-58 20-92 60-92s60 34 60 92z" fill="#3a78c9" stroke="#1f2a37" stroke-width="3"/>
-<rect x="116" y="204" width="20" height="26" fill="#f2c6a5" stroke="#1f2a37" stroke-width="3"/>
-<path d="M98 176c-8 26-6 52 4 66 8-12 8-30 10-48z" fill="#1f2a37"/>
-<circle cx="128" cy="184" r="30" fill="#f2c6a5" stroke="#1f2a37" stroke-width="3"/>
-<path d="M97 186c-4-28 14-46 37-44 21 2 31 17 29 31-11-7-24-9-36-5-11 4-19 11-30 18z" fill="#1f2a37"/>
-<circle cx="147" cy="188" r="3.2" fill="#1f2a37"/><path d="M140 202c5 4 11 4 16 0" stroke="#1f2a37" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-<path d="M156 250c22 10 38 30 50 54" stroke="#1f2a37" stroke-width="27" stroke-linecap="round" fill="none"/><path d="M156 250c22 10 38 30 50 54" stroke="#3a78c9" stroke-width="21" stroke-linecap="round" fill="none"/>
-<rect x="176" y="306" width="62" height="8" rx="3" fill="#c9d2dc" stroke="#1f2a37" stroke-width="2"/>
-<circle cx="208" cy="305" r="11" fill="#f2c6a5" stroke="#1f2a37" stroke-width="3"/>
-<rect x="370" y="236" width="86" height="82" rx="26" fill="#fff" stroke="#1f2a37" stroke-width="3"/>
-<circle cx="413" cy="278" r="7" fill="#f2a93b" stroke="#1f2a37" stroke-width="2"/>
-<rect x="402" y="224" width="22" height="14" fill="#c9d2dc" stroke="#1f2a37" stroke-width="3"/>
-<line x1="413" y1="160" x2="413" y2="142" stroke="#1f2a37" stroke-width="3"/><circle cx="413" cy="137" r="6" fill="#f2a93b" stroke="#1f2a37" stroke-width="3"/>
-<circle cx="458" cy="194" r="11" fill="#3a78c9" stroke="#1f2a37" stroke-width="3"/>
-<rect x="370" y="160" width="86" height="68" rx="26" fill="#fff" stroke="#1f2a37" stroke-width="3"/>
-<rect x="381" y="173" width="64" height="42" rx="16" fill="#1f2a37"/>
-<circle cx="401" cy="191" r="5" fill="#86b3ea"/><circle cx="425" cy="191" r="5" fill="#86b3ea"/><path d="M403 202c6 5 14 5 20 0" stroke="#86b3ea" stroke-width="3" fill="none" stroke-linecap="round"/>
-<path d="M382 268c-14-6-24-14-31-24" stroke="#1f2a37" stroke-width="20" stroke-linecap="round" fill="none"/><path d="M382 268c-14-6-24-14-31-24" stroke="#fff" stroke-width="14" stroke-linecap="round" fill="none"/>
-<circle cx="349" cy="241" r="9" fill="#fff" stroke="#1f2a37" stroke-width="3"/>
-</svg>
+  <div class="card result">
+    <div class="rlabel" data-i="rlabel">Výsledek na ukázkových datech</div>
+    <h2 class="finding" id="finding">Úkoly nejvíc času stráví čekáním na code review</h2>
+    <p class="mut sm" id="hsub"></p>
   </div>
   <div class="top2">
   <div class="gauge"><svg id="gauge" viewBox="0 0 240 178" role="img" aria-labelledby="gt"><title id="gt">96 %</title></svg><p data-i="hero_stat">času jsou úkoly otevřené, ale nikdo na nich nepracuje.</p><div class="slg" id="slg"></div></div>
@@ -143,34 +60,6 @@ pre,.scroll{overflow-x:auto}
     <div class="card"><h3 data-i="ch_money">Kam jdou peníze</h3><div class="mut sm" data-i="ch_moneysub">Cena lidí podle kroku a cena AI</div><div class="don" id="cm"></div></div>
   </div>
 
-<style>
-.tlh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;align-items:baseline}
-.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut)}
-.leg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
-.row,.axis{display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;align-items:center}
-.row{background:none;border:0;padding:5px 8px;margin:0 -8px;text-align:left;cursor:pointer;border-radius:4px;min-height:48px;width:calc(100% + 16px)}
-.row:hover{background:rgba(31,42,55,.05)}
-.row .id{font-family:var(--mono);font-weight:500;font-size:14px;color:var(--blue)}
-.row .tt{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.trk{position:relative;height:30px;background:rgba(31,42,55,.03);border-radius:3px;overflow:hidden}
-.row.sel .trk{outline:2px solid var(--acc);outline-offset:1px}
-.we{position:absolute;top:0;bottom:0;background:rgba(31,42,55,.05)}
-.seg{position:absolute;top:7px;bottom:7px;border-radius:6px}
-.act{position:absolute;top:2px;bottom:2px;min-width:3px;border-radius:3px}
-.axis .trk{background:none;height:18px;overflow:visible}
-.axis span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--mut);white-space:nowrap}
-.axis span.mon{color:var(--ink);font-weight:500}
-@media(max-width:640px){.row,.axis{grid-template-columns:minmax(0,1fr);gap:4px}.axis>div:first-child{display:none}.axis span:not(.mon){display:none}}
-.dch{position:relative;height:170px;margin-top:12px}
-.dch .cols{gap:3px;left:44px;right:0}
-.dch .col .b{border-radius:1px 1px 0 0;max-width:none;display:flex;flex-direction:column-reverse;overflow:hidden;min-height:0}
-.dch .col .b span{display:block}
-.dxl{display:flex;gap:3px;margin-left:44px;margin-top:6px}
-.dxl div{flex:1;text-align:center;font-size:10px;color:var(--mut);white-space:nowrap}
-.dxl .we2{opacity:.45}
-.dxl .mon{color:var(--ink);font-weight:500}
-@media(max-width:600px){.dxl div:not(.mon){visibility:hidden}}
-</style>
   <div class="card">
     <div class="tlh"><h3 data-i="tlh">Časová osa úkolů</h3><div class="leg" id="leg"></div></div>
     <p class="mut sm" data-i="tlhint">Barva = krok v Jiře, tmavé úseky = někdo opravdu pracuje, šedé sloupce = víkend. Klikněte na úkol pro detail.</p>
@@ -183,31 +72,6 @@ pre,.scroll{overflow-x:auto}
   </div>
  </div>
 
-<style>
-.fh{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.fi{width:46px;height:46px;border-radius:6px;background:var(--acc);font-size:13px;display:grid;place-items:center;font-weight:600;color:#fff;flex:none}
-.fh b{display:block;font-size:15px;line-height:1.3}
-.kv{display:grid;gap:9px;font-size:14px}
-.kv div{display:flex;justify-content:space-between;gap:10px}
-.kv span:first-child{color:var(--mut)}
-.kv b{font-weight:500;text-align:right}
-.ctl label{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut)}
-.ctl output{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-.ctl input{width:100%;height:40px;accent-color:var(--acc);margin:0 0 6px}
-.lh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
-.tl{list-style:none;margin:0;padding:0}
-.tl button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;background:none;border:1px solid transparent;border-radius:6px;padding:9px 8px;margin:0 -8px;width:calc(100% + 16px);text-align:left;cursor:pointer}
-.tl li+li{border-top:1px solid var(--bd)}
-.tl button:hover{background:rgba(31,42,55,.05)}
-.tl button[aria-pressed=true]{border-color:var(--acc);background:rgba(58,120,201,.08)}
-.sq{width:44px;height:44px;border-radius:4px;display:grid;place-items:center;line-height:1;font-weight:600;font-size:16px;text-align:center}
-.sq small{display:block;font-size:10px;font-weight:500;opacity:.8;margin-top:2px}
-.tl .t1{display:block;font-weight:500;font-size:15px;line-height:1.35}
-.tid{display:block;font-family:var(--mono);font-size:12px;color:var(--blue);font-weight:500;margin-bottom:1px}
-.tl .t2{display:block;margin-top:3px}
-.tl .r{text-align:right;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
-.tl .r small{display:block;font-size:12px;color:var(--mut);font-weight:400;margin-top:3px}
-</style>
  <aside class="side">
   <div class="card">
     <div class="fh"><span class="fi" aria-hidden="true">HMI</span><div><span class="mut sm" data-i="feat">Funkce</span><b id="fname"></b></div></div>
@@ -222,62 +86,10 @@ pre,.scroll{overflow-x:auto}
     <div class="lh"><h3 style="margin:0" data-i="listh">Úkoly</h3><span class="chip" id="lcount"></span></div>
     <ul class="tl" id="tlist"></ul>
   </div>
-  <div class="card pic"><svg viewBox="0 0 340 700" role="img" aria-labelledby="picT"><title id="picT" data-i="pic">Souboj: AI a člověk</title>
-<circle cx="170" cy="200" r="126" fill="#f6e7d8"/><circle cx="170" cy="548" r="130" fill="#f6e7d8"/><circle cx="300" cy="70" r="14" fill="#f6e7d8"/><circle cx="34" cy="420" r="10" fill="#f6e7d8"/><circle cx="306" cy="690" r="8" fill="#f6e7d8"/>
-<g stroke="#86b3ea" stroke-width="4" stroke-linecap="round"><path d="M28 196h34M40 214h24M28 232h34M278 196h34M276 214h24M278 232h34"/></g>
-<g transform="translate(62 108)"><rect x="-5" y="-34" width="10" height="8" rx="2" fill="#1f2a37"/><circle r="25" fill="#fff" stroke="#1f2a37" stroke-width="3"/><path d="M0-17v3M17 0h-3M0 17v-3M-17 0h3" stroke="#1f2a37" stroke-width="2.5" stroke-linecap="round"/><path d="M0 0L10-14" stroke="#3a78c9" stroke-width="3.5" stroke-linecap="round"/><circle r="3.5" fill="#1f2a37"/></g>
-<line x1="170" y1="112" x2="170" y2="94" stroke="#1f2a37" stroke-width="3"/><circle cx="170" cy="88" r="7" fill="#f2a93b" stroke="#1f2a37" stroke-width="3"/>
-<circle cx="122" cy="150" r="11" fill="#3a78c9" stroke="#1f2a37" stroke-width="3"/><circle cx="218" cy="150" r="11" fill="#3a78c9" stroke="#1f2a37" stroke-width="3"/>
-<rect x="118" y="182" width="104" height="104" rx="30" fill="#fff" stroke="#1f2a37" stroke-width="3"/>
-<rect x="125" y="112" width="90" height="74" rx="28" fill="#fff" stroke="#1f2a37" stroke-width="3"/>
-<rect x="137" y="126" width="66" height="44" rx="16" fill="#1f2a37"/>
-<path d="M150 142l10 4M190 142l-10 4" stroke="#86b3ea" stroke-width="4" stroke-linecap="round"/><path d="M158 158c8 5 16 5 24 0" stroke="#86b3ea" stroke-width="3" fill="none" stroke-linecap="round"/>
-<path d="M122 222c-20 18-22 46-10 70M218 222c20 18 22 46 10 70" stroke="#1f2a37" stroke-width="19" stroke-linecap="round" fill="none"/><path d="M122 222c-20 18-22 46-10 70M218 222c20 18 22 46 10 70" stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none"/>
-<rect x="104" y="212" width="132" height="84" rx="8" fill="#3a78c9" stroke="#1f2a37" stroke-width="3"/>
-<path d="M176 234l-18 26h12l-6 20 20-28h-12z" fill="#f2a93b" stroke="#1f2a37" stroke-width="2" stroke-linejoin="round"/>
-<rect x="88" y="294" width="164" height="10" rx="4" fill="#c9d2dc" stroke="#1f2a37" stroke-width="2.5"/>
-<circle cx="112" cy="292" r="8" fill="#fff" stroke="#1f2a37" stroke-width="3"/><circle cx="228" cy="292" r="8" fill="#fff" stroke="#1f2a37" stroke-width="3"/>
-<g transform="translate(170 336)"><path d="M-18-22h36v10c0 16-8 26-18 26s-18-10-18-26z" fill="#f2a93b" stroke="#1f2a37" stroke-width="3" stroke-linejoin="round"/><path d="M-18-16c-12 0-12 16 0 16M18-16c12 0 12 16 0 16" fill="none" stroke="#1f2a37" stroke-width="3"/><rect x="-4" y="14" width="8" height="8" fill="#1f2a37"/><rect x="-14" y="22" width="28" height="7" rx="2" fill="#1f2a37"/></g>
-<g><rect x="30" y="372" width="10" height="8" fill="#1f2a37"/><rect x="30" y="380" width="10" height="8" fill="#fff"/><rect x="40" y="380" width="10" height="8" fill="#1f2a37"/><rect x="40" y="372" width="10" height="8" fill="#fff"/><rect x="50" y="372" width="10" height="8" fill="#1f2a37"/><rect x="50" y="380" width="10" height="8" fill="#fff"/><rect x="60" y="380" width="10" height="8" fill="#1f2a37"/><rect x="60" y="372" width="10" height="8" fill="#fff"/><rect x="70" y="372" width="10" height="8" fill="#1f2a37"/><rect x="70" y="380" width="10" height="8" fill="#fff"/><rect x="80" y="380" width="10" height="8" fill="#1f2a37"/><rect x="80" y="372" width="10" height="8" fill="#fff"/><rect x="90" y="372" width="10" height="8" fill="#1f2a37"/><rect x="90" y="380" width="10" height="8" fill="#fff"/><rect x="100" y="380" width="10" height="8" fill="#1f2a37"/><rect x="100" y="372" width="10" height="8" fill="#fff"/><rect x="110" y="372" width="10" height="8" fill="#1f2a37"/><rect x="110" y="380" width="10" height="8" fill="#fff"/><rect x="120" y="380" width="10" height="8" fill="#1f2a37"/><rect x="120" y="372" width="10" height="8" fill="#fff"/><rect x="130" y="372" width="10" height="8" fill="#1f2a37"/><rect x="130" y="380" width="10" height="8" fill="#fff"/><rect x="140" y="380" width="10" height="8" fill="#1f2a37"/><rect x="140" y="372" width="10" height="8" fill="#fff"/><rect x="150" y="372" width="10" height="8" fill="#1f2a37"/><rect x="150" y="380" width="10" height="8" fill="#fff"/><rect x="160" y="380" width="10" height="8" fill="#1f2a37"/><rect x="160" y="372" width="10" height="8" fill="#fff"/><rect x="170" y="372" width="10" height="8" fill="#1f2a37"/><rect x="170" y="380" width="10" height="8" fill="#fff"/><rect x="180" y="380" width="10" height="8" fill="#1f2a37"/><rect x="180" y="372" width="10" height="8" fill="#fff"/><rect x="190" y="372" width="10" height="8" fill="#1f2a37"/><rect x="190" y="380" width="10" height="8" fill="#fff"/><rect x="200" y="380" width="10" height="8" fill="#1f2a37"/><rect x="200" y="372" width="10" height="8" fill="#fff"/><rect x="210" y="372" width="10" height="8" fill="#1f2a37"/><rect x="210" y="380" width="10" height="8" fill="#fff"/><rect x="220" y="380" width="10" height="8" fill="#1f2a37"/><rect x="220" y="372" width="10" height="8" fill="#fff"/><rect x="230" y="372" width="10" height="8" fill="#1f2a37"/><rect x="230" y="380" width="10" height="8" fill="#fff"/><rect x="240" y="380" width="10" height="8" fill="#1f2a37"/><rect x="240" y="372" width="10" height="8" fill="#fff"/><rect x="250" y="372" width="10" height="8" fill="#1f2a37"/><rect x="250" y="380" width="10" height="8" fill="#fff"/><rect x="260" y="380" width="10" height="8" fill="#1f2a37"/><rect x="260" y="372" width="10" height="8" fill="#fff"/><rect x="270" y="372" width="10" height="8" fill="#1f2a37"/><rect x="270" y="380" width="10" height="8" fill="#fff"/><rect x="280" y="380" width="10" height="8" fill="#1f2a37"/><rect x="280" y="372" width="10" height="8" fill="#fff"/><rect x="290" y="372" width="10" height="8" fill="#1f2a37"/><rect x="290" y="380" width="10" height="8" fill="#fff"/><rect x="300" y="380" width="10" height="8" fill="#1f2a37"/><rect x="300" y="372" width="10" height="8" fill="#fff"/><rect x="30" y="372" width="280" height="16" fill="none" stroke="#1f2a37" stroke-width="2"/></g>
-<line x1="30" y1="372" x2="30" y2="330" stroke="#1f2a37" stroke-width="3"/><path d="M30 332h26l-6 9 6 9H30z" fill="#3a78c9" stroke="#1f2a37" stroke-width="2.5" stroke-linejoin="round"/>
-<line x1="310" y1="372" x2="310" y2="330" stroke="#1f2a37" stroke-width="3"/><path d="M310 332h-26l6 9-6 9h20z" fill="#f2a93b" stroke="#1f2a37" stroke-width="2.5" stroke-linejoin="round"/>
-<g transform="translate(250 452)"><path d="M0-30v-8M-20-22l-6-6M20-22l6-6" stroke="#f2a93b" stroke-width="3.5" stroke-linecap="round"/><circle r="17" fill="#f2a93b" stroke="#1f2a37" stroke-width="3"/><rect x="-8" y="15" width="16" height="10" rx="2" fill="#1f2a37"/></g>
-<path d="M134 502c-4-38 16-50 36-50 22 0 40 12 36 50l6 86h-84z" fill="#1f2a37"/>
-<path d="M112 664c0-62 24-98 58-98s58 36 58 98z" fill="#3a78c9" stroke="#1f2a37" stroke-width="3"/>
-<rect x="160" y="530" width="20" height="24" fill="#f2c6a5" stroke="#1f2a37" stroke-width="3"/>
-<circle cx="170" cy="504" r="33" fill="#f2c6a5" stroke="#1f2a37" stroke-width="3"/>
-<path d="M137 498c0-24 14-36 33-36 20 0 34 12 34 36-14-10-46-12-67 0z" fill="#1f2a37"/>
-<circle cx="158" cy="510" r="3.3" fill="#1f2a37"/><circle cx="182" cy="510" r="3.3" fill="#1f2a37"/><path d="M160 522c6 5 14 5 20 0" stroke="#1f2a37" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-<path d="M124 594c-18 18-22 40-12 60M216 594c18 18 22 40 12 60" stroke="#1f2a37" stroke-width="20" stroke-linecap="round" fill="none"/><path d="M124 594c-18 18-22 40-12 60M216 594c18 18 22 40 12 60" stroke="#3a78c9" stroke-width="14" stroke-linecap="round" fill="none"/>
-<rect x="104" y="574" width="132" height="84" rx="8" fill="#f2a93b" stroke="#1f2a37" stroke-width="3"/>
-<text x="170" y="622" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="18" font-weight="500" fill="#1f2a37">&lt;/&gt;</text>
-<rect x="88" y="656" width="164" height="10" rx="4" fill="#c9d2dc" stroke="#1f2a37" stroke-width="2.5"/>
-<circle cx="112" cy="654" r="8" fill="#f2c6a5" stroke="#1f2a37" stroke-width="3"/><circle cx="228" cy="654" r="8" fill="#f2c6a5" stroke="#1f2a37" stroke-width="3"/>
-<g transform="translate(52 626)"><rect x="-14" y="0" width="28" height="30" rx="4" fill="#fff" stroke="#1f2a37" stroke-width="3"/><path d="M14 8c10 0 10 14 0 14" fill="none" stroke="#1f2a37" stroke-width="3"/><path d="M-6-6c-4-6 4-8 0-14M5-6c-4-6 4-8 0-14" stroke="#a9b2bd" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
-<line x1="26" y1="668" x2="314" y2="668" stroke="#1f2a37" stroke-width="5" stroke-linecap="round"/>
-</svg></div>
+  <div class="card pic"><img src="assets/ai-vs-human.svg" width="340" height="700" alt="Souboj: AI a člověk" data-i-alt="pic"></div>
  </aside>
 </main>
 
-<style>
-.sec{padding-top:16px}
-.dh{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th,td{text-align:right;padding:10px;border-bottom:1px solid var(--bd);font-size:15px}
-th{font-size:13px;font-weight:500;color:var(--mut)}
-th:first-child,td:first-child{text-align:left;padding-left:0}
-tr.tot td{font-weight:600;border-bottom:0}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;margin-top:16px}
-@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
-.list{list-style:none;margin:0;padding:0;font-size:14px}
-.list li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--bd)}
-.list li:last-child{border-bottom:0}
-.list .when,.list .who{color:var(--mut)}
-.list .when{font-family:var(--mono);font-size:12px;line-height:1.7}
-.list b{font-weight:600}
-.code{overflow-wrap:anywhere;color:#9a5a0c}
-</style>
 <section class="w sec" id="detail">
   <div class="card">
     <div class="dh"><h2 style="margin:0" id="dh"></h2><span id="dpills"></span></div>
@@ -289,22 +101,6 @@ tr.tot td{font-weight:600;border-bottom:0}
   </div>
 </section>
 
-<style>
-.ins{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
-@media(max-width:860px){.ins{grid-template-columns:minmax(0,1fr)}}
-.big{font-size:clamp(18px,1.8vw,20px);line-height:1.45}
-.pilot{margin-top:16px;padding:16px;border-radius:6px;background:#fdf0dd;border:1px solid #f2c98a}
-.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:13px}
-.chain span{border:1px solid var(--bd);border-radius:3px;padding:5px 12px;background:rgba(31,42,55,.05)}
-.chain span:first-child{background:var(--acc);border-color:var(--acc);color:#fff}
-.chain i{font-style:normal;color:var(--mut)}
-.cmp h3{margin-top:14px}
-.cb{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:10px;align-items:center;margin:8px 0;font-size:14px}
-.cb .t{height:24px;background:rgba(31,42,55,.05);border-radius:3px;overflow:hidden}
-.cb .t div{height:100%;border-radius:3px}
-.cb output{font-weight:600;font-variant-numeric:tabular-nums}
-.note{font-size:13px;color:var(--mut);margin:14px 0 0;padding-top:12px;border-top:1px solid var(--bd)}
-</style>
 <section class="w sec"><div class="ins">
   <div class="card">
     <h2 data-i="insh">Co z toho plyne</h2>
@@ -320,34 +116,6 @@ tr.tot td{font-weight:600;border-bottom:0}
   </div>
 </div></section>
 
-<style>
-.flow{display:grid;grid-template-columns:minmax(0,1.1fr) auto minmax(0,.8fr) auto minmax(0,1fr);gap:14px;align-items:center;margin:6px 0 26px}
-.src{display:grid;gap:10px}
-.box{border:1px solid var(--bd);background:rgba(31,42,55,.03);border-radius:6px;padding:12px 14px;font-size:14px;color:var(--mut)}
-.box b{display:block;font-size:15px;font-weight:600;color:var(--ink)}
-.box.j b{color:#2f6db8}.box.g b{color:var(--grn)}.box.a b{color:#b9770e}
-.hub{border:2px solid var(--acc);text-align:center;padding:20px 14px;background:#fdf0dd}
-.hub b{font-size:24px}
-.res{border-color:rgba(46,157,94,.45);background:rgba(46,157,94,.07)}
-.arr{font-size:24px;color:var(--mut);text-align:center}
-@media(max-width:860px){.flow{grid-template-columns:minmax(0,1fr)}.arr{transform:rotate(90deg)}}
-.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
-@media(max-width:760px){.qa{grid-template-columns:minmax(0,1fr)}}
-.qa>div{border-top:1px solid var(--line);padding:12px 0 14px}
-.qa h3{color:var(--acc)}
-.qa p{font-size:15px;margin:0;color:#3b4656}
-.lim{margin:0;padding-left:20px;color:#3b4656}
-.lim li{margin-bottom:8px}
-details{margin-top:16px;border-top:1px solid var(--bd);padding-top:8px}
-summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
-textarea{width:100%;min-height:220px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;background:#fff;border:1px solid var(--bd);border-radius:4px;padding:10px}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center}
-.btn{min-height:44px;padding:0 18px;border-radius:3px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;font-weight:500}
-.btn.ghost{background:none;color:var(--ink);border-color:var(--bd)}
-.err{color:var(--red);font-size:14px}
-footer{padding:22px 0 36px;font-size:13px;color:var(--mut)}
-footer a{color:inherit}
-</style>
 <section class="w sec" id="how">
   <div class="card">
     <h2 data-i="howh">Jak to funguje: jedno ID propojí všechno</h2>
@@ -390,336 +158,19 @@ footer a{color:inherit}
 </section>
 
 <footer><div class="w"><span data-i="foot">Prototyp na ukázkových datech · Inspirováno případovou studií 42 Prague × Raiffeisenbank</span> · Olha Demianyk · <a href="https://github.com/olgachernova37">GitHub</a></div></footer>
-<style>
-.ab-btn{position:fixed;right:22px;bottom:22px;z-index:20;width:62px;height:62px;border-radius:50%;padding:0;border:2px solid var(--acc);background:#fff url(data:image/webp;base64,UklGRkIIAABXRUJQVlA4IDYIAACQLQCdASqAAIAAPkkci0QioaEbuuVoKASEs4BlzmEE3jM/Cv9L4g+ewTlw0xtdqB78vqD2D+kT+zvsofpexTAya4IR1Lq+ztGGo7Dv89ASWtyn/EOvFPfIxWU+t9zCoi7klHhcZVFg+DURv9mj+ZAgK6ZyezNhtap5N/lYhhFaPMFNWGiwHDPFU8/uq7jPqk55vvt16BfKSs/f+rybLV6JArT444SEU1qecFt3fOqw/ZW41g631QXLA5copu1XrLv+iCrBPvGU98kFk5o6Nf5dLwJiACPBIDpcrH35fUijnHWf5g+LX1LavFABwRVf4b3v02iDyaloRjP3TOnee1JIvBWtXOVi4Z7ifYXcWNmsgz1bP1Ooci/kh7louVvSVe949oOW/ZDlXp42WrFKBpP3CRsU8fPdV+mLeQwIoGa7odNJ22QwwigLLlCrCSqaPQdh9nZ/ww8Fj4zQg5ZvyVz3std//jkyNKP4uDbgjs+dknxx8hwAAP798hDXb1wLS/fD+r2LDVwJOcPwzeMQsg+Ln5MG73l/C0u/ERoppfL/1E23gPzZ7icyaigOeWRoW/XM3G26Aeblj7trkBbkSMo2YUtbKPOgpAhzeXer44fly2U2BTHivJv0S5uik5Zj1vgXe+9Xe4MXPdtshyExXzTIf0uP0WL0mqO0s/34kTnwl/KkYPwgDeJ4iDqnhLF4kDqx36CVITF3JA71+d4q9MMIwU3aCmuf2B2aRtWN2BWz3zPdxRejaJfRxDf8t/p7fkP784dTyGO3h17txZPrmiugDM71HC+Vyw4yejv0zG/0gamxqOcXQvIce2n8RDxrSFV77OaTHOkSY/9znj/sPiZX0gdEiBd+pstlImJDBvYl2P5gXzr2l34dLAB7zM54C0mGwQn1XiesmfBIYihqjluLc1BDpRt+9A+MBrV0vdiy20NgmOVUosZGzQmJzeXJYwIKNU7T6kbamUEoINHSZEEBt88pDMzgKtCXNo6TDFS83+ivgUmIr6z5kiBCIjrH6gMabxIlv4B3lKj1sGJ0pLcdpYZpwAw/9CPkT+qUiLv57Nue7cmn0bZjTL4IyWkS2ibUP+0taBbc5ySM8X2yVaVybotYpV1Rd2NzBl5mlGQdwmso2pGZjF2zAmuZnvOmwJ6tBqIjqgINDvz4LM+D+GMysGrsMWyFEv+ctaZTu0I1gCHOa6S41K9nAFbyTcsDnY8wUh66ypjm+8Fa4rqd6NDGzNuLfabcZtl3Cl4iMSLqEYrTZOZXygJJSZmCz4BNwNJ2rIpqBF+g394SN0F7NY9eByf2Z707KpD5Yz+Ic4n8zs8wfoPAGTxDvfFvc/VmJTF+clXAkKBFdJdaYFd+4VidySlaRX4ny0eOI0ao3zJpLPtSgnVCsqM0R1bKgSgW1XPjDzdye6XjqYGMrp6lxuCWH/Sp1hC8dqgUFXblmwoNyqr4UFnhu9y2pLF74x4W4M6QeBAAECmb8VjyLUN/qvM8SStGPtL4vH+oXOyiIYUEXxgY8p0L/0qW4aapXdM2HV8MxIfaPpBSEIVgMnSfhxG2gw5v1jsd6n00guIJJrbpxBXMxsut07s+WuZtD7bsqNxHnDyEB1cfNY56gMVN+W9fWA8WWZIYFVzFbh3z5yQMB6HDqKyX6tqCIHz4DEZt4Y5B6Evl4squpU4Oevkv6nQRC0sfaeruNO+Ca0592GipNmitsf7ks7//fy9Wkl5W73JZcgb/0G4Yf0Sh2pM39tHlJjAMtDN8NYmMDI57ZSWKoKETolr45Apz6WiWIHzp9qzG6RWCRTi6DYDllzdMrBwQR9ahti4XS2DC9fWVv2Vb79lt7Kfy7HiiG6ISg3Qet7KOofMOfUfP+LCf007TAe3fd1mdBPD+uo34ELnP+pDCcb/rCOW60N82USYgv7giBA+eSgierR6hLO7N2TJjnGqg535dfVvRrk5SyKvpc/jv0N0rMn2+gu623Epz/HqzF1IEGZjdQX/NRDr5DHEtPBCli+kspDn63MRGHbMfujZv4IOEZlqGPGyq/DpcXm3nl+Xcu5Pnp54ogTi7dlnDDqDhDj1KVVPIhVrPUPZ7uJ1GZ93hxF7rFYgqLs3n8XE4eHHy0wG1JwZKyRKBd3Ivxap6d+viGZBDG3v09VLesE/DXDGebvYG+vSDJ4nFEeKuozSGsaE04QjfFoVBdoiu20FxaDLjdUFFJH/F0hpZoF3ERUDxXNdpCLsi7lysPy1F9pkKEAlhg6tEq+LH5W27gOb4NHSd7mMttmm83/woSY+EhJwgu/md4qML7m8F0OxhkqmLhBt+sqyVos/W7DGduXWHj4F93FWx/AdC0LxnJXf75UwKrGNnv/JGF4EK8ZF9cWvpeRsC3d8J/kSbMUQT6S9i3FJWHEH2UxS0kWcPJnVRnuQQFF/+g+p/KTsOttW84QfBHhsZ0bbN0n5K38TBBwdp1VfHZ1Q9puGnkLEvrP/vAWOnLmFkiNQTBb/a3Ucb+WlA+8O2KQ3U5E07qQJjqNutMBjgNUmljobQmAz4EvWKna2WgONucwDm4CV0V8TYPjDjANcXZPmwqlHS3rBNBv3i4Mg3zEHWvaluoHk9MGA4ix627YdSO3RSx45OHHbwNYCIsjkVPVPHPlrSayHqhiizEhQpArxsG0dEQa8YhHiVMT04gJGawZYTdjw6yE8WmOVlbYyrjHSkzWG65fptjbpi2JyQsu26Ql9PaFTQZ6Sx8eXirhC18Zu+TRQFSSgIg7KdHLJo9ee9cRfGM6UYvKmDa+YSzmgXASScKTerFkb9GmVB6YQAAA==) center/cover;cursor:pointer}
-.ab-btn:hover{border-color:#fff}
-.ab-btn::after{content:"i";position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font:italic 600 13px/22px Georgia,serif;text-align:center}
-.ab{position:fixed;right:22px;bottom:100px;z-index:21;width:min(370px,calc(100vw - 32px));max-height:calc(100vh - 124px);overflow:auto;background:var(--panel);border:1px solid #d9cfc3;border-radius:6px;padding:22px 24px 16px}
-.ab[hidden]{display:none}
-.ab .x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:4px;border:0;background:rgba(31,42,55,.06);cursor:pointer;font-size:20px;line-height:1}
-.ab .x:hover{background:rgba(31,42,55,.1)}
-.ab .lbl{font-size:13px;color:var(--mut)}
-.ab img{display:block;height:150px;width:auto;max-width:100%;object-fit:contain;margin:6px auto 10px}
-.ab h2{margin:0;font-size:20px}
-.ab .role{color:var(--blue);font-size:14px;font-weight:500;margin:2px 0 12px}
-.ab p{font-size:15px;color:#3b4656;line-height:1.6;margin:0 0 10px}
-.ab .row2{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid rgba(31,42,55,.09);padding-top:8px}
-.ab a{color:var(--blue);font-weight:500}
-.ab .cl{border:0;background:none;color:var(--blue);font-weight:600;cursor:pointer;min-height:44px;padding:0 6px}
-@media(max-width:600px){.ab-btn{right:14px;bottom:14px;width:56px;height:56px}.ab{right:16px;bottom:84px;padding:20px 20px 14px}.ab img{height:120px}}
-</style>
 <button type="button" class="ab-btn" id="abBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="ab" aria-label="O autorce" title="O autorce"></button>
 <div class="ab" id="ab" role="dialog" aria-labelledby="abT" hidden>
   <button type="button" class="x" id="abX" aria-label="Zavřít">×</button>
   <div class="lbl" data-i="ab_h">O autorce</div>
-  <img src="data:image/webp;base64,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" alt="Olha Demianyk" width="278" height="300">
+  <img src="assets/author.webp" alt="Olha Demianyk" width="278" height="300">
   <h2 id="abT">Olha Demianyk</h2>
   <div class="role" data-i="ab_role">Softwarová inženýrka · AI a UX/UI</div>
   <p data-i="ab_text">Mám magisterský titul v oboru softwarové inženýrství a studuji na 42 Prague. Baví mě zkoušet AI v praxi – při psaní kódu, testování i analýze. S AI nástroji pracuji rychle: tento prototyp jsem s jejich pomocí postavila za jeden den. Navrhuji ve Figmě a zajímá mě UX/UI v autě. Mám řidičský průkaz a jezdím Volkswagenem Golf, takže HMI znám i z místa řidiče.</p>
   <div class="row2"><a href="https://github.com/olgachernova37">GitHub</a><button type="button" class="cl" id="abC" data-i="ab_close">Zavřít</button></div>
 </div>
 
-<script>
-{
-const T={cs:{
-  days:'dne',feat:'Funkce',tick1:'úkol',tick2:'úkoly',tick5:'úkolů',
-  k_cost:'Celková cena',k_costs:'{n} · {sp} SP',k_ppl:'Práce lidí',k_ppls:'úkoly byly otevřené {d}',k_ai:'Podíl AI',k_ais:'z celkové ceny · {c}',k_bn:'Úzké místo',k_bns:'Ø {d} čekání na úkol',
-  s_dev:'Vývoj',s_review:'Code review',s_test:'Testování',act:'aktivní práce',
-  f_dev:'Úkoly nejvíc času stráví ve vývoji',f_review:'Úkoly nejvíc času stráví čekáním na code review',f_test:'Úkoly nejvíc času stráví čekáním na testování',
-  withAI:'s AI',noAI:'bez AI',c_step:'Krok',c_open:'Otevřeno',c_act:'Aktivní',c_wait:'Čekání',c_ppl:'Lidé',c_tok:'Tokeny AI',c_cost:'Cena',c_tot:'Celkem',
-  ev_start:'Stav → Vývoj',ev_pr:'Otevřen pull request → Code review',ev_approve:'Review schváleno → Testování',ev_done:'Stav → Hotovo',ev_comment:'Komentář v review',ev_testrun:'Spuštěny testy',ev_testpass:'Testy prošly',ev_ai:'Prompt AI: {p} · {n} tokenů',
-  a_devA:'Vývojář A',a_devB:'Vývojář B',a_rev:'Reviewer',a_test:'Tester',
-  ins:'V kroku {step} úkoly v průměru čekají {wait}, aktivní práce je přitom jen {act}. AI tvoří {ai} ceny – největší rezerva není v AI, ale v čekání.',
-  p_dev:'AI asistent pro psaní a vysvětlování kódu u všech úkolů jednoho týmu. Dva sprinty měřit aktivní čas vývoje na story point a porovnat.',
-  p_review:'AI předběžné review každého pull requestu, aby reviewer dostal už zkontrolovaný kód. Dva sprinty měřit čekání na review a porovnat.',
-  p_test:'AI generuje testovací scénáře z popisu úkolu. Dva sprinty měřit čas v testování a porovnat.',
-  ch1:'Prototyp',ch2:'Pilot v jednom týmu',ch3:'Doporučení pro rozšíření',
-  less:'S AI o {p} % méně aktivního času na story point.',more:'S AI o {p} % více aktivního času na story point.',none:'Chybí úkoly s AI nebo bez AI pro porovnání.',
-  err:'Data se nepodařilo načíst. Zkontrolujte JSON.',perh:' / h',uh:'h',um:'min'
-},uk:{
-  sample:'Демо-дані',tagline:'Скільки насправді коштує кожен крок розробки – час людей, очікування і ШІ.',
-  problem:'Задача в Jira може бути відкрита три тижні – але це не три тижні роботи. Більшість часу вона чекає на рев\'ю, тестування чи іншу команду. А ціна токенів показує, скільки коштує ШІ, а не скільки коштував увесь крок. Цей прототип розкладає це на окремі кроки.',
-  tlh:'Таймлайн задач',tlhint:'Колір = крок у Jira, темні відрізки = хтось справді працює, сірі стовпці = вихідні. Натисніть на задачу, щоб побачити деталі.',
-  rate:'Погодинна ставка',price:'Ціна ШІ за 1 млн токенів',sessh:'Відрізки роботи',sessrule:'Події, між якими не більше 30 хв, утворюють один відрізок. До нього додається 15 хв перед першою і після останньої події.',
-  evh:'Події з ID задачі',evrule:'Коміти, pull request-и, рев\'ю, промпти до ШІ й тести мають ID задачі, тому самі потрапляють у потрібний крок.',
-  insh:'Що це показує',pilh:'Ідея пілоту',cmph:'З ШІ і без ШІ',cmp1:'Активний час розробки на story point',cmp2:'Вартість на story point (люди + ШІ)',cmpnote:'Лише ілюстрація: 5 задач замало. На реальних даних треба порівнювати багато схожих задач.',
-  howh:'Як це працює: один ID пов\'язує все',srcj:'Статуси задачі = початок і кінець кроку',srcg:'Коміти й pull request-и починаються з ID задачі',srcah:'Інструменти ШІ',srca:'Кожен промпт містить ID задачі, логи показують токени',hubl:'ID задачі',resh:'Крок задачі',resb:'час роботи · очікування · вартість людей · вартість ШІ',
-  qu:'Одиниця',qub:'Один крок однієї задачі (задача × статус у Jira). Кроки складаються в задачу, задачі – у фічу.',qt:'Час',qtb:'З подій, які виникають під час роботи (коміти, рев\'ю, промпти, тести), а не з годин, внесених вручну.',qc:'Вартість',qcb:'Години людей × ставка + токени ШІ × ціна. Очікування показано окремо – це час, а не гроші.',qa:'ШІ',qab:'Промпт починається з ID задачі, тож видно, на якому кроці використали ШІ і скільки це коштувало.',qr:'Чому цьому вірити',qrb:'Дані з\'являються автоматично, і кожне число можна розгорнути до конкретних подій. Ручні ворклоги в Jira – лише для перевірки.',
-  limh:'Обмеження',lim1:'Обдумування, наради й читання документації не залишають подій – реальний час буде трохи більшим.',lim2:'Працює лише тоді, коли інструменти додають ID задачі автоматично (наприклад, з назви git-гілки), а не вручну.',lim3:'Ліцензії та інфраструктура ШІ тут не враховані, лише токени. Пороги 30 і 15 хв треба перевірити на реальній команді.',
-  ownh:'Спробувати з власними даними (JSON)',ownb:'Кожна задача має id, назву, story points і список подій [час, людина, тип, …]. Типи: start, pr, approve, done, commit, ai, comment, testrun, testpass.',load:'Завантажити',reset:'Повернути приклад',foot:'Прототип на демо-даних · За мотивами кейсу 42 Prague × Raiffeisenbank',
-  days:'дня',feat:'Фіча',tick1:'задача',tick2:'задачі',tick5:'задач',
-  k_cost:'Загальна вартість',k_costs:'{n} · {sp} SP',k_ppl:'Робота людей',k_ppls:'задачі були відкриті {d}',k_ai:'Частка ШІ',k_ais:'від загальної вартості · {c}',k_bn:'Вузьке місце',k_bns:'у середньому {d} очікування на задачу',
-  s_dev:'Розробка',s_review:'Код-рев\'ю',s_test:'Тестування',act:'активна робота',
-  f_dev:'Найбільше часу задачі проводять у розробці',f_review:'Найбільше часу задачі чекають на код-рев\'ю',f_test:'Найбільше часу задачі чекають на тестування',
-  withAI:'з ШІ',noAI:'без ШІ',c_step:'Крок',c_open:'Відкрито',c_act:'Активно',c_wait:'Очікування',c_ppl:'Люди',c_tok:'Токени ШІ',c_cost:'Вартість',c_tot:'Разом',
-  ev_start:'Статус → Розробка',ev_pr:'Відкрито pull request → Код-рев\'ю',ev_approve:'Рев\'ю схвалено → Тестування',ev_done:'Статус → Готово',ev_comment:'Коментар у рев\'ю',ev_testrun:'Запущено тести',ev_testpass:'Тести пройшли',ev_ai:'Промпт до ШІ: {p} · {n} токенів',
-  a_devA:'Розробник A',a_devB:'Розробник B',a_rev:'Рев\'юер',a_test:'Тестувальник',
-  ins:'На кроці «{step}» задачі в середньому чекають {wait}, а активна робота займає лише {act}. ШІ становить {ai} вартості – найбільший резерв не в ШІ, а в очікуванні.',
-  p_dev:'ШІ-асистент для написання й пояснення коду на всіх задачах однієї команди. Два спринти міряти активний час розробки на story point і порівняти.',
-  p_review:'Попереднє рев\'ю кожного pull request-у за допомогою ШІ, щоб рев\'юер отримував уже перевірений код. Два спринти міряти очікування на рев\'ю і порівняти.',
-  p_test:'ШІ генерує тестові сценарії з опису задачі. Два спринти міряти час у тестуванні й порівняти.',
-  ch1:'Прототип',ch2:'Пілот в одній команді',ch3:'Рекомендація для масштабування',
-  less:'З ШІ на {p} % менше активного часу на story point.',more:'З ШІ на {p} % більше активного часу на story point.',none:'Немає задач з ШІ і без ШІ для порівняння.',
-  err:'Не вдалося завантажити дані. Перевірте JSON.',perh:' / год',uh:'год',um:'хв'
-},en:{
-  sample:'Sample data',tagline:'What each development step really costs – people\'s time, waiting and AI.',
-  problem:'A Jira ticket can stay open for three weeks – that doesn\'t mean three weeks of work. Most of the time it waits for review, testing or another team. And token cost shows what AI costs, not what the whole step cost. This prototype breaks it down into individual steps.',
-  tlh:'Ticket timeline',tlhint:'Colour = Jira step, dark marks = someone is actually working, grey columns = weekend. Click a ticket for details.',
-  rate:'Hourly rate',price:'AI price per 1M tokens',sessh:'Work sessions',sessrule:'Events no more than 30 min apart form one session. 15 min are added before the first and after the last event.',
-  evh:'Events with the ticket ID',evrule:'Commits, pull requests, reviews, AI prompts and tests all carry the ticket ID, so each one lands in the right step automatically.',
-  insh:'What it shows',pilh:'Pilot idea',cmph:'With AI vs. without AI',cmp1:'Active development time per story point',cmp2:'Cost per story point (people + AI)',cmpnote:'Illustration only: 5 tickets aren\'t enough. With real data you would compare many similar tickets.',
-  howh:'How it works: one ID connects everything',srcj:'Ticket statuses = start and end of a step',srcg:'Commits and pull requests start with the ticket ID',srcah:'AI tools',srca:'Every prompt carries the ticket ID, logs show tokens',hubl:'Ticket ID',resh:'Ticket step',resb:'work time · waiting · people cost · AI cost',
-  qu:'Unit',qub:'One step of one ticket (ticket × Jira status). Steps add up to a ticket, tickets to a feature.',qt:'Time',qtb:'From events that happen during work (commits, reviews, prompts, tests), not from hours typed in by hand.',qc:'Cost',qcb:'People\'s hours × rate + AI tokens × price. Waiting is shown separately – it\'s time, not money.',qa:'AI',qab:'Each prompt starts with the ticket ID, so we know which step used AI and what it cost.',qr:'Why trust it',qrb:'Data is created automatically, and every number can be traced back to concrete events. Manual Jira worklogs are only a cross-check.',
-  limh:'Limitations',lim1:'Thinking, meetings and reading docs leave no events – real time will be somewhat higher.',lim2:'It only works if tools add the ticket ID automatically (e.g. from the git branch name), not by hand.',lim3:'AI licences and infrastructure aren\'t included, only tokens. The 30 and 15 min thresholds need checking with a real team.',
-  ownh:'Try it with your own data (JSON)',ownb:'Each ticket has an id, title, story points and a list of events [time, person, type, …]. Types: start, pr, approve, done, commit, ai, comment, testrun, testpass.',load:'Load',reset:'Reset sample',foot:'Prototype on sample data · Inspired by the 42 Prague × Raiffeisenbank case study',
-  days:'days',feat:'Feature',tick1:'ticket',tick2:'tickets',tick5:'tickets',
-  k_cost:'Total cost',k_costs:'{n} · {sp} SP',k_ppl:'People\'s work',k_ppls:'tickets were open {d}',k_ai:'AI share',k_ais:'of total cost · {c}',k_bn:'Bottleneck',k_bns:'avg {d} waiting per ticket',
-  s_dev:'Development',s_review:'Code review',s_test:'Testing',act:'active work',
-  f_dev:'Tickets spend most of their time in development',f_review:'Tickets spend most of their time waiting for code review',f_test:'Tickets spend most of their time waiting for testing',
-  withAI:'with AI',noAI:'without AI',c_step:'Step',c_open:'Open',c_act:'Active',c_wait:'Waiting',c_ppl:'People',c_tok:'AI tokens',c_cost:'Cost',c_tot:'Total',
-  ev_start:'Status → Development',ev_pr:'Pull request opened → Code review',ev_approve:'Review approved → Testing',ev_done:'Status → Done',ev_comment:'Review comment',ev_testrun:'Tests started',ev_testpass:'Tests passed',ev_ai:'AI prompt: {p} · {n} tokens',
-  a_devA:'Developer A',a_devB:'Developer B',a_rev:'Reviewer',a_test:'Tester',
-  ins:'In {step}, tickets wait {wait} on average, while active work is only {act}. AI makes up {ai} of the cost – the biggest gain isn\'t in AI, it\'s in the waiting.',
-  p_dev:'An AI coding assistant for writing and explaining code on all tickets of one team. Measure active development time per story point for two sprints and compare.',
-  p_review:'AI pre-review on every pull request, so the reviewer gets code that is already checked. Measure review waiting time for two sprints and compare.',
-  p_test:'AI generates test scenarios from the ticket description. Measure time in testing for two sprints and compare.',
-  ch1:'Proof of concept',ch2:'Pilot in one team',ch3:'Recommendation to scale',
-  less:'With AI: {p}% less active time per story point.',more:'With AI: {p}% more active time per story point.',none:'There are no tickets with and without AI to compare.',
-  err:'Couldn\'t load the data. Check the JSON.',perh:' / h'
-},de:{
-  sample:'Beispieldaten',tagline:'Was jeder Entwicklungsschritt wirklich kostet – Arbeitszeit, Warten und KI.',
-  problem:'Ein Jira-Ticket kann drei Wochen offen sein – das heißt nicht drei Wochen Arbeit. Meist wartet es auf Review, Tests oder ein anderes Team. Und Token-Kosten zeigen, was die KI kostet, nicht was der ganze Schritt gekostet hat. Dieser Prototyp zerlegt das in einzelne Schritte.',
-  tlh:'Ticket-Zeitachse',tlhint:'Farbe = Jira-Schritt, dunkle Markierungen = jemand arbeitet wirklich, graue Spalten = Wochenende. Für Details auf ein Ticket klicken.',
-  rate:'Stundensatz',price:'KI-Preis pro 1 Mio. Tokens',sessh:'Arbeitssitzungen',sessrule:'Ereignisse mit höchstens 30 Min. Abstand bilden eine Sitzung. Vor dem ersten und nach dem letzten Ereignis kommen je 15 Min. dazu.',
-  evh:'Ereignisse mit der Ticket-ID',evrule:'Commits, Pull-Requests, Reviews, KI-Prompts und Tests tragen alle die Ticket-ID und landen so automatisch im richtigen Schritt.',
-  insh:'Was es zeigt',pilh:'Pilot-Vorschlag',cmph:'Mit KI vs. ohne KI',cmp1:'Aktive Entwicklungszeit pro Story Point',cmp2:'Kosten pro Story Point (Menschen + KI)',cmpnote:'Nur zur Illustration: 5 Tickets reichen nicht. Mit echten Daten würde man viele ähnliche Tickets vergleichen.',
-  howh:'So funktioniert es: eine ID verbindet alles',srcj:'Ticket-Status = Beginn und Ende eines Schritts',srcg:'Commits und Pull-Requests beginnen mit der Ticket-ID',srcah:'KI-Tools',srca:'Jeder Prompt trägt die Ticket-ID, Logs zeigen Tokens',hubl:'Ticket-ID',resh:'Ticket-Schritt',resb:'Arbeitszeit · Warten · Personalkosten · KI-Kosten',
-  qu:'Einheit',qub:'Ein Schritt eines Tickets (Ticket × Jira-Status). Schritte ergeben ein Ticket, Tickets ein Feature.',qt:'Zeit',qtb:'Aus Ereignissen, die bei der Arbeit entstehen (Commits, Reviews, Prompts, Tests), nicht aus manuell eingetragenen Stunden.',qc:'Kosten',qcb:'Arbeitsstunden × Satz + KI-Tokens × Preis. Warten wird separat gezeigt – es ist Zeit, kein Geld.',qa:'KI',qab:'Jeder Prompt beginnt mit der Ticket-ID – so wissen wir, in welchem Schritt KI genutzt wurde und was es kostete.',qr:'Warum vertrauen',qrb:'Die Daten entstehen automatisch, und jede Zahl lässt sich bis zu konkreten Ereignissen zurückverfolgen. Manuelle Jira-Worklogs dienen nur zur Kontrolle.',
-  limh:'Grenzen',lim1:'Nachdenken, Meetings und Doku-Lesen hinterlassen keine Ereignisse – die echte Zeit ist etwas höher.',lim2:'Es funktioniert nur, wenn Tools die Ticket-ID automatisch ergänzen (z. B. aus dem Git-Branch-Namen), nicht manuell.',lim3:'KI-Lizenzen und Infrastruktur sind nicht enthalten, nur Tokens. Die Schwellen von 30 und 15 Min. müssen mit einem echten Team geprüft werden.',
-  ownh:'Mit eigenen Daten testen (JSON)',ownb:'Jedes Ticket hat eine ID, einen Titel, Story Points und eine Liste von Ereignissen [Zeit, Person, Typ, …]. Typen: start, pr, approve, done, commit, ai, comment, testrun, testpass.',load:'Laden',reset:'Beispiel wiederherstellen',foot:'Prototyp mit Beispieldaten · Inspiriert von der Fallstudie 42 Prague × Raiffeisenbank',
-  days:'Tage',feat:'Feature',tick1:'Ticket',tick2:'Tickets',tick5:'Tickets',
-  k_cost:'Gesamtkosten',k_costs:'{n} · {sp} SP',k_ppl:'Arbeit der Menschen',k_ppls:'Tickets waren {d} offen',k_ai:'KI-Anteil',k_ais:'der Gesamtkosten · {c}',k_bn:'Engpass',k_bns:'Ø {d} Warten pro Ticket',
-  s_dev:'Entwicklung',s_review:'Code-Review',s_test:'Test',act:'aktive Arbeit',
-  f_dev:'Tickets verbringen die meiste Zeit in der Entwicklung',f_review:'Tickets verbringen die meiste Zeit mit Warten auf das Code-Review',f_test:'Tickets verbringen die meiste Zeit mit Warten auf den Test',
-  withAI:'mit KI',noAI:'ohne KI',c_step:'Schritt',c_open:'Offen',c_act:'Aktiv',c_wait:'Warten',c_ppl:'Menschen',c_tok:'KI-Tokens',c_cost:'Kosten',c_tot:'Gesamt',
-  ev_start:'Status → Entwicklung',ev_pr:'Pull-Request geöffnet → Code-Review',ev_approve:'Review freigegeben → Test',ev_done:'Status → Erledigt',ev_comment:'Review-Kommentar',ev_testrun:'Tests gestartet',ev_testpass:'Tests bestanden',ev_ai:'KI-Prompt: {p} · {n} Tokens',
-  a_devA:'Entwickler A',a_devB:'Entwickler B',a_rev:'Reviewer',a_test:'Tester',
-  ins:'Im Schritt {step} warten Tickets im Schnitt {wait}, die aktive Arbeit beträgt dabei nur {act}. Die KI macht {ai} der Kosten aus – das größte Potenzial liegt nicht in der KI, sondern im Warten.',
-  p_dev:'Ein KI-Assistent zum Schreiben und Erklären von Code für alle Tickets eines Teams. Zwei Sprints lang die aktive Entwicklungszeit pro Story Point messen und vergleichen.',
-  p_review:'KI-Vorab-Review für jeden Pull-Request, damit der Reviewer bereits geprüften Code bekommt. Zwei Sprints lang die Wartezeit auf das Review messen und vergleichen.',
-  p_test:'Die KI erzeugt Testszenarien aus der Ticketbeschreibung. Zwei Sprints lang die Zeit im Test messen und vergleichen.',
-  ch1:'Proof of Concept',ch2:'Pilot in einem Team',ch3:'Empfehlung zur Skalierung',
-  less:'Mit KI: {p} % weniger aktive Zeit pro Story Point.',more:'Mit KI: {p} % mehr aktive Zeit pro Story Point.',none:'Es gibt keine Tickets mit und ohne KI zum Vergleichen.',
-  err:'Daten konnten nicht geladen werden. JSON prüfen.',perh:' / h'
-}};
-
-document.querySelectorAll('[data-i]').forEach(e=>{T.cs[e.dataset.i]=e.textContent});
-Object.assign(T.cs,{dsh:'d',ai_s:'AI',wshare:'čekání {p}',actl:'práce {t}',tot_s:'celkem',k_open:'{d} otevřeno',k_bnc:'Ø {d} čekání',per:'Období',f_sp:'Story pointy',f_tk:'Úkoly',f_cost:'Celková cena',f_ai:'Úkoly s AI'});
-Object.assign(T.en,{dsh:'d',nav1:'Overview',nav2:'Ticket detail',nav3:'How it works',ch_wait:'Average waiting by step',ch_waitsub:'Per ticket · active work under each bar',ch_money:'Where the money goes',ch_moneysub:'People cost by step, plus AI cost',ch_day:'Active work by day',ch_daysub:'People\'s hours per day, colour = step',ctlh:'Cost settings',listh:'Tickets',
-  ai_s:'AI',wshare:'waiting {p}',actl:'work {t}',tot_s:'total',k_open:'{d} open',k_bnc:'avg {d} waiting',per:'Period',f_sp:'Story points',f_tk:'Tickets',f_cost:'Total cost',f_ai:'Tickets with AI'});
-Object.assign(T.de,{dsh:'T',nav1:'Übersicht',nav2:'Ticket-Details',nav3:'So funktioniert\'s',ch_wait:'Durchschnittliches Warten nach Schritt',ch_waitsub:'Pro Ticket · aktive Arbeit unter jedem Balken',ch_money:'Wohin das Geld geht',ch_moneysub:'Personalkosten nach Schritt plus KI-Kosten',ch_day:'Aktive Arbeit pro Tag',ch_daysub:'Arbeitsstunden pro Tag, Farbe = Schritt',ctlh:'Kosteneinstellungen',listh:'Tickets',
-  ai_s:'KI',wshare:'Warten {p}',actl:'Arbeit {t}',tot_s:'gesamt',k_open:'{d} offen',k_bnc:'Ø {d} Warten',per:'Zeitraum',f_sp:'Story Points',f_tk:'Tickets',f_cost:'Gesamtkosten',f_ai:'Tickets mit KI'});
-Object.assign(T.uk,{dsh:'дн',nav1:'Огляд',nav2:'Деталі задачі',nav3:'Як це працює',ch_wait:'Середнє очікування за кроками',ch_waitsub:'На одну задачу · під стовпцем – активна робота',ch_money:'Куди йдуть гроші',ch_moneysub:'Вартість людей за кроками і вартість ШІ',ch_day:'Активна робота по днях',ch_daysub:'Години людей за день, колір = крок',ctlh:'Параметри вартості',listh:'Задачі',
-  ai_s:'ШІ',wshare:'очікування {p}',actl:'робота {t}',tot_s:'разом',k_open:'{d} відкрито',k_bnc:'Ø {d} очікування',per:'Період',f_sp:'Story points',f_tk:'Задачі',f_cost:'Загальна вартість',f_ai:'Задачі з ШІ'});
-
-Object.assign(T.cs,{lg_work:'práce',lg_wait:'čekání',sample:'Ukázková data'});
-Object.assign(T.en,{art:'A person and an AI assistant working on one ticket',pic:'Showdown: AI vs. human'});Object.assign(T.de,{pic:'Duell: KI gegen Mensch'});Object.assign(T.uk,{pic:'Змагання: ШІ і людина'});Object.assign(T.de,{art:'Ein Mensch und ein KI-Assistent arbeiten an einem Ticket'});Object.assign(T.uk,{art:'Людина й ШІ-асистент працюють над однією задачею'});
-Object.assign(T.en,{hero_stat:'of the time tickets are open, but nobody is working on them.',lg_work:'work',lg_wait:'waiting'});
-Object.assign(T.de,{hero_stat:'der Zeit sind Tickets offen, aber niemand arbeitet daran.',lg_work:'Arbeit',lg_wait:'Warten'});
-Object.assign(T.uk,{hero_stat:'часу задачі відкриті, але ніхто над ними не працює.',lg_work:'робота',lg_wait:'очікування'});
-
-Object.assign(T.en,{ab_h:'About the author',ab_role:'Software engineer · AI and UX/UI',ab_close:'Close',
-  ab_text:'I hold a Master\'s degree in Software Engineering and study at 42 Prague. I enjoy using AI in practice – for coding, testing and analysis. I work fast with AI tools: I built this prototype with them in one day. I design in Figma and I\'m interested in in-car UX/UI. I have a driving licence and drive a Volkswagen Golf, so I know HMI from the driver\'s seat too.'});
-Object.assign(T.de,{ab_h:'Über die Autorin',ab_role:'Softwareingenieurin · KI und UX/UI',ab_close:'Schließen',
-  ab_text:'Ich habe einen Master in Software Engineering und studiere an der 42 Prague. Ich setze KI gern praktisch ein – beim Programmieren, Testen und Analysieren. Mit KI-Tools arbeite ich schnell: Diesen Prototyp habe ich damit an einem Tag gebaut. Ich gestalte in Figma und interessiere mich für UX/UI im Auto. Ich habe einen Führerschein und fahre einen Volkswagen Golf – HMI kenne ich also auch vom Fahrersitz aus.'});
-Object.assign(T.uk,{ab_h:'Про авторку',ab_role:'Інженерка ПЗ · ШІ та UX/UI',ab_close:'Закрити',
-  ab_text:'Маю магістерський диплом з інженерії програмного забезпечення і навчаюся в 42 Prague. Люблю застосовувати ШІ на практиці – у коді, тестуванні та аналізі. Швидко працюю з ШІ-інструментами: цей прототип я зробила з їхньою допомогою за один день. Проєктую у Figma і цікавлюся UX/UI в автомобілі. Маю водійські права і їжджу на Volkswagen Golf, тож HMI знаю і з місця водія.'});
-
-const SAMPLE={
- feature:{cs:'Ovládání vyhřívání sedadel na HMI displeji',en:'Seat heating control on the HMI display',de:'Sitzheizungssteuerung im HMI-Display',uk:'Керування підігрівом сидінь на HMI-дисплеї'},
- tickets:[
- {id:'HMI-101',sp:3,title:{cs:'Stavy ikony vyhřívání',en:'Heating icon states',de:'Zustände des Heizungssymbols',uk:'Стани іконки підігріву'},events:[
-  ['2026-11-02T09:10','devA','start'],['2026-11-02T09:25','devA','ai',42000,'generate icon state enum'],['2026-11-02T09:50','devA','commit','add icon states'],
-  ['2026-11-02T10:15','devA','ai',28000,'explain existing cluster renderer'],['2026-11-02T10:40','devA','commit','render heating icon states'],
-  ['2026-11-02T13:30','devA','ai',35000,'write unit tests for icon states'],['2026-11-02T13:55','devA','commit','unit tests'],['2026-11-02T14:10','devA','pr'],
-  ['2026-11-05T13:40','rev','comment'],['2026-11-05T14:05','rev','comment'],['2026-11-05T14:20','devA','ai',12000,'fix icon contrast for night mode'],
-  ['2026-11-05T14:30','devA','commit','fix contrast'],['2026-11-05T14:50','rev','approve'],
-  ['2026-11-06T10:00','test','testrun'],['2026-11-06T10:35','test','testpass'],['2026-11-06T10:40','test','done']]},
- {id:'HMI-102',sp:5,title:{cs:'Posuvník úrovně vyhřívání 1–3',en:'Heating level slider 1–3',de:'Schieberegler Heizstufe 1–3',uk:'Повзунок рівня підігріву 1–3'},events:[
-  ['2026-11-02T13:00','devB','start'],['2026-11-02T13:20','devB','ai',64000,'create heating level slider component'],['2026-11-02T13:45','devB','commit','slider component'],
-  ['2026-11-02T14:10','devB','ai',38000,'map levels 1-3 to CAN signal'],['2026-11-02T14:35','devB','commit','level 1-3 logic'],
-  ['2026-11-03T09:05','devB','ai',51000,'add slider animations'],['2026-11-03T09:30','devB','commit','animations'],['2026-11-03T09:55','devB','commit','tests'],['2026-11-03T10:15','devB','pr'],
-  ['2026-11-06T10:30','rev','comment'],['2026-11-06T10:50','rev','comment'],['2026-11-09T09:10','devB','ai',22000,'apply review comments'],
-  ['2026-11-09T09:30','devB','commit','review fixes'],['2026-11-09T15:40','rev','approve'],
-  ['2026-11-10T09:30','test','testrun'],['2026-11-10T09:58','test','testpass'],['2026-11-10T10:05','test','done']]},
- {id:'HMI-103',sp:3,title:{cs:'Přepínání zóny řidič / spolujezdec',en:'Driver / passenger zone switch',de:'Zonenwahl Fahrer / Beifahrer',uk:'Перемикання зони водій / пасажир'},events:[
-  ['2026-11-04T09:00','devA','start'],['2026-11-04T09:28','devA','commit','zone model'],['2026-11-04T09:55','devA','commit','driver/passenger toggle UI'],
-  ['2026-11-04T10:22','devA','commit','state sync'],['2026-11-04T10:48','devA','commit','edge cases'],['2026-11-04T13:10','devA','commit','tests'],
-  ['2026-11-04T13:38','devA','commit','fix tests'],['2026-11-04T14:05','devA','pr'],
-  ['2026-11-09T11:00','rev','comment'],['2026-11-09T11:20','rev','comment'],['2026-11-09T14:00','devA','commit','review fixes'],['2026-11-10T09:15','rev','approve'],
-  ['2026-11-11T13:00','test','testrun'],['2026-11-11T13:28','test','testpass'],['2026-11-11T13:35','test','done']]},
- {id:'HMI-104',sp:2,title:{cs:'Automatické vypnutí po 15 minutách',en:'Auto-off after 15 minutes',de:'Automatische Abschaltung nach 15 Minuten',uk:'Автовимкнення через 15 хвилин'},events:[
-  ['2026-11-10T10:00','devB','start'],['2026-11-10T10:15','devB','ai',31000,'auto-off timer after 15 minutes'],['2026-11-10T10:35','devB','commit','auto-off timer'],
-  ['2026-11-10T10:55','devB','ai',18000,'tests for timer edge cases'],['2026-11-10T11:10','devB','commit','tests'],['2026-11-10T11:25','devB','pr'],
-  ['2026-11-12T13:00','rev','comment'],['2026-11-12T13:20','rev','approve'],
-  ['2026-11-12T15:00','test','testrun'],['2026-11-12T15:20','test','testpass'],['2026-11-12T15:25','test','done']]},
- {id:'HMI-105',sp:5,title:{cs:'Varování při slabé baterii',en:'Low battery warning',de:'Warnung bei schwacher Batterie',uk:'Попередження про низький заряд батареї'},events:[
-  ['2026-11-11T09:00','devA','start'],['2026-11-11T09:30','devA','commit','battery signal'],['2026-11-11T09:58','devA','commit','warning banner'],
-  ['2026-11-11T10:25','devA','commit','thresholds'],['2026-11-11T10:52','devA','commit','banner layout'],['2026-11-11T13:00','devA','commit','localisation'],
-  ['2026-11-11T13:28','devA','commit','dismiss logic'],['2026-11-11T13:55','devA','commit','tests'],['2026-11-12T09:10','devA','commit','fix tests'],
-  ['2026-11-12T09:35','devA','commit','cleanup'],['2026-11-12T09:55','devA','pr'],
-  ['2026-11-16T10:00','rev','comment'],['2026-11-16T10:25','rev','comment'],['2026-11-16T10:45','rev','comment'],
-  ['2026-11-16T14:00','devA','commit','review fixes'],['2026-11-16T14:20','devA','commit','review fixes 2'],['2026-11-17T11:00','rev','approve'],
-  ['2026-11-18T09:00','test','testrun'],['2026-11-18T09:25','test','testpass'],['2026-11-18T09:30','test','done']]}
- ]};
-
-const LOC={cs:'cs-CZ',en:'en-GB',de:'de-DE',uk:'uk-UA'},M=6e4,GAP=30*M,PAD=15*M,STEPS=['dev','review','test'],BOUND={dev:['start','pr'],review:['pr','approve'],test:['approve','done']};
-let lang='cs';try{const s=localStorage.getItem('xr-lang');if(T[s])lang=s}catch(e){}
-let data=SAMPLE,model=null,sel=null,rate=700,price=250;
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const L=k=>T[lang][k]??T.cs[k]??k;
-const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
-const tt=x=>x&&typeof x==='object'?(x[lang]||x.en||x.cs||''):String(x??'');
-const nf=(n,d=0)=>new Intl.NumberFormat(LOC[lang],{minimumFractionDigits:d,maximumFractionDigits:d}).format(n);
-const czk=n=>new Intl.NumberFormat(LOC[lang],{style:'currency',currency:'CZK',maximumFractionDigits:0}).format(n);
-const hm=ms=>{const m=Math.round(ms/M),h=Math.floor(m/60),r=m%60,H=' '+L('uh'),N=' '+L('um');return h?(r?h+H+' '+r+N:h+H):r+N};
-const dur=ms=>ms>=864e5?nf(ms/864e5,1)+' '+L('days'):hm(ms);
-const day=t=>new Intl.DateTimeFormat(LOC[lang],{weekday:'short',day:'numeric',month:'numeric'}).format(t);
-const dm=t=>new Intl.DateTimeFormat(LOC[lang],{day:'numeric',month:'numeric'}).format(t);
-const clock=t=>new Intl.DateTimeFormat(LOC[lang],{hour:'2-digit',minute:'2-digit'}).format(t);
-const money=(ms,tok)=>ms/36e5*rate+tok*price/1e6;
-const ticks=n=>{const a=n%10,b=n%100,k=lang==='uk'?(a===1&&b!==11?1:a>1&&a<5&&(b<12||b>14)?2:5):lang==='cs'?(n===1?1:n>1&&n<5?2:5):(n===1?1:5);return n+' '+L('tick'+k)};
-const nice=v=>{if(v<=0)return 1;const p=10**Math.floor(Math.log10(v)),f=v/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p};
-
-function calc(d){
-  const out=d.tickets.map(tk=>{
-    const ev=tk.events.map(a=>({t:new Date(a[0]).getTime(),actor:String(a[1]),type:String(a[2]),x:a[3],y:a[4]})).filter(e=>!isNaN(e.t)).sort((a,b)=>a.t-b.t);
-    const at=ty=>(ev.find(e=>e.type===ty)||{}).t;
-    const steps=STEPS.map(k=>({k,start:at(BOUND[k][0]),end:at(BOUND[k][1])})).filter(s=>s.start!=null&&s.end!=null&&s.end>=s.start);
-    if(!steps.length)throw new Error('steps');
-    for(const e of ev)e.step=(steps.find(s=>e.t>s.start&&e.t<=s.end)||steps.find(s=>e.t>=s.start&&e.t<=s.end)||{}).k;
-    for(const s of steps){
-      const mine=ev.filter(e=>e.step===s.k),by={};
-      mine.forEach(e=>(by[e.actor]=by[e.actor]||[]).push(e.t));
-      s.sessions=[];
-      for(const a in by){let f=by[a][0],l=f;for(const t of by[a].slice(1)){if(t-l>GAP){s.sessions.push({a,s:f-PAD,e:l+PAD});f=t}l=t}s.sessions.push({a,s:f-PAD,e:l+PAD})}
-      s.people=s.sessions.reduce((n,x)=>n+x.e-x.s,0);
-      const iv=s.sessions.map(x=>[Math.max(x.s,s.start),Math.min(x.e,s.end)]).filter(x=>x[1]>x[0]).sort((a,b)=>a[0]-b[0]),u=[];
-      for(const x of iv){const p=u[u.length-1];if(p&&x[0]<=p[1])p[1]=Math.max(p[1],x[1]);else u.push(x.slice())}
-      s.union=u;s.act=u.reduce((n,x)=>n+x[1]-x[0],0);s.open=s.end-s.start;s.wait=Math.max(0,s.open-s.act);
-      s.tok=mine.filter(e=>e.type==='ai').reduce((n,e)=>n+(+e.x||0),0);
-    }
-    const sum=k=>steps.reduce((n,s)=>n+s[k],0);
-    return {id:String(tk.id),title:tk.title,sp:+tk.sp||0,ev,steps,ai:ev.some(e=>e.type==='ai'),start:steps[0].start,end:steps[steps.length-1].end,people:sum('people'),tok:sum('tok'),open:sum('open'),wait:sum('wait'),act:sum('act'),
-      devPeople:(steps.find(s=>s.k==='dev')||{people:0}).people};
-  });
-  const avg={};
-  for(const k of STEPS){const xs=out.map(t=>t.steps.find(s=>s.k===k)).filter(Boolean);if(xs.length)avg[k]={wait:xs.reduce((n,s)=>n+s.wait,0)/xs.length,act:xs.reduce((n,s)=>n+s.act,0)/xs.length}}
-  const bn=Object.keys(avg).sort((a,b)=>avg[b].wait-avg[a].wait)[0];
-  return {tickets:out.sort((a,b)=>a.start-b.start),avg,bn};
-}
-
-function grid(max,fmt){return [0,.5,1].map(f=>`<div class="gl" style="bottom:${f*100}%"><span>${fmt(max*f)}</span></div>`).join('')}
-
-function render(){
-  document.documentElement.lang=lang;
-  document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=L(e.dataset.i)});
-  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
-  const m=model,tk=m.tickets;
-  const people=tk.reduce((n,t)=>n+t.people,0),tok=tk.reduce((n,t)=>n+t.tok,0),open=tk.reduce((n,t)=>n+t.open,0),sp=tk.reduce((n,t)=>n+t.sp,0);
-  const pc=people/36e5*rate,ac=tok*price/1e6,tot=pc+ac,aiPct=tot?ac/tot*100:0,pct=nf(aiPct,1)+' %';
-  $('h1').textContent=L('f_'+m.bn);
-  $('abBtn').setAttribute('aria-label',L('ab_h'));$('abBtn').title=L('ab_h');$('abX').setAttribute('aria-label',L('ab_close'));
-  const wsum=tk.reduce((n,t)=>n+t.wait,0),asum=tk.reduce((n,t)=>n+t.act,0);
-  {const g=open?wsum/open:0,cx=120,cy=100,r=76,a0=135,sw=270,av=a0+sw*g,P=(a,q)=>[cx+q*Math.cos(a*Math.PI/180),cy+q*Math.sin(a*Math.PI/180)].map(v=>v.toFixed(1)),A=(a,b,q)=>{const p=P(a,q),e=P(b,q);return `M${p[0]} ${p[1]}A${q} ${q} 0 ${b-a>180?1:0} 1 ${e[0]} ${e[1]}`};
-  let t='';for(let i=0;i<=50;i++){const a=a0+sw*i/50,mj=i%5===0,p=P(a,r-(mj?17:11)),e=P(a,r-6);t+=`<line x1="${p[0]}" y1="${p[1]}" x2="${e[0]}" y2="${e[1]}" stroke="${mj?'#8a93a0':'#cfd5dc'}" stroke-width="${mj?1.6:1}"/>`;if(i%10===0){const l=P(a,r+17);t+=`<text x="${l[0]}" y="${l[1]}" text-anchor="middle" dominant-baseline="middle" font-size="10" font-family="JetBrains Mono,monospace" fill="#6b7684">${i*2}</text>`}}
-  const n=P(av,r-22),pct=nf(g*100,0)+' %';
-  $('gauge').innerHTML=`<title id="gt">${esc(L('lg_wait'))} ${pct}</title><path d="${A(a0,a0+sw,r)}" fill="none" stroke="#eadfd2" stroke-width="9"/><path d="${A(a0,av,r)}" fill="none" stroke="#d0453f" stroke-width="9"/>${t}<text x="${cx}" y="${cy-38}" text-anchor="middle" font-size="12" fill="#5d6878" font-family="Onest,sans-serif">${esc(L('lg_wait'))}</text><text x="${cx}" y="${cy-10}" text-anchor="middle" font-size="28" font-weight="600" fill="#d0453f" font-family="Unbounded,Onest,sans-serif">${pct}</text><line x1="${cx}" y1="${cy}" x2="${n[0]}" y2="${n[1]}" stroke="#1f2a37" stroke-width="2.5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="#ffffff" stroke="#1f2a37" stroke-width="2"/>`;}
-  $('hsub').textContent=L('sample')+' · '+ticks(tk.length)+' · '+dm(Math.min(...tk.map(t=>t.start)))+' – '+dm(Math.max(...tk.map(t=>t.end)));
-  $('slg').innerHTML=`<span><i class="dot" style="background:var(--grn)"></i>${esc(L('lg_work'))} ${nf(open?asum/open*100:0,0)} %</span><span>${esc(L('lg_wait'))} ${nf(open?wsum/open*100:0,0)} %</span>`;
-  $('rateo').textContent=czk(rate)+L('perh');$('priceo').textContent=czk(price);
-  const k=(l,v,c,cc,hot)=>`<div class="kpi${hot?' hot':''}"><div class="l">${l}</div><div class="v">${v}</div><span class="chip ${cc}">${c}</span></div>`;
-  $('kpis').innerHTML=k(L('k_cost'),czk(tot),sp+' SP','')+k(L('k_ppl'),nf(people/36e5,1)+' '+L('uh'),fill(L('k_open'),{d:dur(open)}),'o')+k(L('k_ai'),pct,czk(ac),'g')+k(L('k_bn'),L('s_'+m.bn),fill(L('k_bnc'),{d:dur(m.avg[m.bn].wait)}),'o',1);
-
-  const ks=STEPS.filter(s=>m.avg[s]),wmax=nice(Math.max(...ks.map(s=>m.avg[s].wait))/864e5)*864e5;
-  $('cw').innerHTML=grid(wmax,v=>nf(v/864e5,v%864e5?1:0)+' '+L('dsh'))+`<div class="cols">${ks.map(s=>`<div class="col"><div class="vl">${dur(m.avg[s].wait)}</div><div class="b" style="height:${m.avg[s].wait/wmax*100}%;background:${s===m.bn?'var(--red)':'var(--gry)'}"></div></div>`).join('')}</div>`;
-  $('cwx').innerHTML=ks.map(s=>`<div><b>${L('s_'+s)}</b>${fill(L('actl'),{t:hm(m.avg[s].act)})}</div>`).join('');
-
-  const sl=STEPS.map(s=>({c:`var(--${s})`,n:L('s_'+s),v:tk.reduce((n,t)=>n+((t.steps.find(x=>x.k===s)||{}).people||0),0)/36e5*rate})).concat([{c:'var(--ai)',n:L('ai_s'),v:ac}]);
-  const R=62,C=2*Math.PI*R;let off=0;
-  const arcs=sl.map(x=>{const len=tot?x.v/tot*C:0,s=len>0?`<circle r="${R}" cx="85" cy="85" fill="none" stroke="${x.c}" stroke-width="20" stroke-dasharray="${Math.max(len-2,1.2)} ${C}" stroke-dashoffset="${-(off+1)}" transform="rotate(-90 85 85)"/>`:'';off+=len;return s}).join('');
-  $('cm').innerHTML=`<svg viewBox="0 0 170 170" role="img" aria-label="${esc(L('ch_money'))}"><circle r="${R}" cx="85" cy="85" fill="none" stroke="rgba(31,42,55,.05)" stroke-width="22"/>${arcs}<text x="85" y="80" text-anchor="middle" fill="var(--mut)" font-size="11">${esc(L('tot_s'))}</text><text x="85" y="98" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">${esc(czk(tot))}</text></svg><ul>${sl.map(x=>`<li><span><i style="background:${x.c}"></i>${esc(x.n)}</span><b>${nf(tot?x.v/tot*100:0,1)} %</b></li>`).join('')}</ul>`;
-
-  $('leg').innerHTML=STEPS.map(s=>`<span><i style="background:var(--${s})"></i>${L('s_'+s)}</span>`).join('');
-  const d0=new Date(Math.min(...tk.map(t=>t.start)));d0.setHours(0,0,0,0);
-  const d1=new Date(Math.max(...tk.map(t=>t.end)));d1.setHours(24,0,0,0);
-  const t0=d0.getTime(),span=d1.getTime()-t0,x=t=>(t-t0)/span*100,days=[];
-  for(let d=new Date(d0);d<d1;d.setDate(d.getDate()+1))days.push(new Date(d));
-  const we=days.filter(d=>d.getDay()%6===0).map(d=>`<span class="we" style="left:${x(d.getTime())}%;width:${864e5/span*100}%"></span>`).join('');
-  $('rows').innerHTML=tk.map(t=>`<button type="button" class="row${t.id===sel?' sel':''}" data-id="${esc(t.id)}"><span><span class="id">${esc(t.id)}</span><span class="tt">${esc(tt(t.title))}</span></span><span class="trk">${we}${t.steps.map(s=>`<span class="seg" style="left:${x(s.start)}%;width:${x(s.end)-x(s.start)}%;background:color-mix(in srgb,var(--${s.k}) 28%,transparent)"></span>`+s.union.map(u=>`<span class="act" style="left:${x(u[0])}%;width:${x(u[1])-x(u[0])}%;background:var(--${s.k})"></span>`).join('')).join('')}</span></button>`).join('');
-  $('axis').innerHTML=days.map((d,i)=>{const mon=d.getDay()===1||i===0;return `<span class="${mon?'mon':''}" style="left:${x(d.getTime()+432e5)}%">${mon?esc(dm(d)):d.getDate()}</span>`}).join('');
-
-  const dk=d=>{const z=new Date(d);z.setHours(0,0,0,0);return z.getTime()};
-  const per=days.map(d=>({t:d.getTime(),v:{dev:0,review:0,test:0}}));
-  for(const t of tk)for(const s of t.steps)for(const z of s.sessions){const o=per.find(p=>p.t===dk(z.s));if(o)o.v[s.k]+=z.e-z.s}
-  const hmax=nice(Math.max(...per.map(p=>p.v.dev+p.v.review+p.v.test))/36e5)*36e5;
-  $('cd').innerHTML=grid(hmax,v=>nf(v/36e5,0)+' '+L('uh'))+`<div class="cols">${per.map(p=>{const s=p.v.dev+p.v.review+p.v.test;return `<div class="col" title="${esc(dm(p.t))}: ${esc(hm(s))}"><div class="b" style="height:${s/hmax*100}%">${STEPS.map(k=>p.v[k]?`<span style="height:${p.v[k]/(s||1)*100}%;background:var(--${k})"></span>`:'').join('')}</div></div>`}).join('')}</div>`;
-  $('cdx').innerHTML=days.map((d,i)=>{const mon=d.getDay()===1||i===0;return `<div class="${mon?'mon':''}${d.getDay()%6===0?' we2':''}">${mon?esc(dm(d)):d.getDate()}</div>`}).join('');
-
-  const f0=Math.min(...tk.map(t=>t.start)),f1=Math.max(...tk.map(t=>t.end));
-  $('fname').textContent=tt(data.feature);
-  const kv=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
-  $('fkv').innerHTML=kv(L('per'),esc(dm(f0)+' – '+dm(f1)))+kv(L('f_tk'),tk.length)+kv(L('f_sp'),sp)+kv(L('f_ai'),tk.filter(t=>t.ai).length+' / '+tk.length)+kv(L('f_cost'),`${czk(tot)} <span class="chip g">${pct} ${esc(L('ai_s'))}</span>`);
-  $('lcount').textContent=ticks(tk.length);
-  $('tlist').innerHTML=tk.map(t=>`<li><button type="button" data-id="${esc(t.id)}" aria-pressed="${t.id===sel}"><span class="sq" style="background:${t.ai?'rgba(46,157,94,.12);color:var(--grn)':'rgba(31,42,55,.06)'}">${t.sp}<small>SP</small></span><span><span class="t1"><span class="tid">${esc(t.id)}</span>${esc(tt(t.title))}</span><span class="t2"><span class="chip ${t.ai?'g':''}">${t.ai?L('withAI'):L('noAI')}</span></span></span><span class="r">${czk(money(t.people,t.tok))}<small>${fill(L('wshare'),{p:nf(t.open?t.wait/t.open*100:0,0)+' %'})}</small></span></button></li>`).join('');
-
-  const t=tk.find(t=>t.id===sel)||tk[0];
-  $('hub').textContent=t.id;
-  $('dh').textContent=t.id+' · '+tt(t.title);
-  $('dpills').innerHTML=`<span class="chip ${t.ai?'g':''}">${t.ai?L('withAI'):L('noAI')}</span> <span class="chip">${t.sp} SP</span> <span class="chip o">${fill(L('wshare'),{p:nf(t.open?t.wait/t.open*100:0,0)+' %'})}</span>`;
-  const cols=['c_step','c_open','c_act','c_wait','c_ppl','c_tok','c_cost'].map(c=>`<th>${L(c)}</th>`).join('');
-  $('dt').innerHTML=`<thead><tr>${cols}</tr></thead><tbody>`+t.steps.map(s=>`<tr><td><span class="dot" style="background:var(--${s.k})"></span>${L('s_'+s.k)}</td><td>${dur(s.open)}</td><td>${hm(s.act)}</td><td>${dur(s.wait)}</td><td>${hm(s.people)}</td><td>${nf(s.tok)}</td><td>${czk(money(s.people,s.tok))}</td></tr>`).join('')
-    +`<tr class="tot"><td>${L('c_tot')}</td><td>${dur(t.open)}</td><td>${hm(t.steps.reduce((n,s)=>n+s.act,0))}</td><td>${dur(t.wait)}</td><td>${hm(t.people)}</td><td>${nf(t.tok)}</td><td>${czk(money(t.people,t.tok))}</td></tr></tbody>`;
-  const who=a=>esc(T[lang]['a_'+a]||T.cs['a_'+a]||a);
-  $('sess').innerHTML=t.steps.flatMap(s=>s.sessions.map(z=>({...z,k:s.k}))).sort((a,b)=>a.s-b.s).map(z=>`<li><span class="when">${esc(day(z.s))}<br>${clock(z.s)}–${clock(z.e)}</span><span><span class="dot" style="background:var(--${z.k})"></span><b>${hm(z.e-z.s)}</b> · ${who(z.a)}<br><span class="who">${L('s_'+z.k)}</span></span></li>`).join('');
-  const desc=e=>e.type==='commit'?'Commit: <span class="code">'+esc(t.id+' '+e.x)+'</span>':e.type==='ai'?fill(esc(L('ev_ai')),{p:'<span class="code">'+esc(t.id+' | '+(e.y||''))+'</span>',n:nf(+e.x||0)}):esc(T[lang]['ev_'+e.type]||e.type);
-  $('evs').innerHTML=t.ev.filter(e=>e.step).map(e=>`<li><span class="when">${esc(day(e.t))}<br>${clock(e.t)}</span><span><span class="dot" style="background:var(--${e.step})"></span>${desc(e)}<br><span class="who">${who(e.actor)}</span></span></li>`).join('');
-
-  $('ins').textContent=fill(L('ins'),{step:L('s_'+m.bn),wait:dur(m.avg[m.bn].wait),act:hm(m.avg[m.bn].act),ai:pct});
-  $('pil').textContent=L('p_'+m.bn);
-  $('chain').innerHTML=['ch1','ch2','ch3'].map(c=>`<span>${L(c)}</span>`).join('<i aria-hidden="true">→</i>');
-  const grp=f=>{const g=tk.filter(f),s=g.reduce((n,t)=>n+t.sp,0);return s?{h:g.reduce((n,t)=>n+t.devPeople,0)/s,c:g.reduce((n,t)=>n+money(t.people,t.tok),0)/s}:null};
-  const A=grp(t=>t.ai),B=grp(t=>!t.ai);
-  const bars=(fa,fb,f)=>{const mx=Math.max(fa,fb)||1;return [[L('withAI'),fa,'var(--grn)'],[L('noAI'),fb,'#c3cad3']].map(r=>`<div class="cb"><span>${r[0]}</span><div class="t"><div style="width:${r[1]/mx*100}%;background:${r[2]}"></div></div><output>${f(r[1])}</output></div>`).join('')};
-  if(A&&B){const p=Math.round(Math.abs(1-A.h/B.h)*100);$('cmpres').innerHTML=esc(fill(L(A.h<=B.h?'less':'more'),{p}));$('cmpa').innerHTML=bars(A.h,B.h,hm);$('cmpb').innerHTML=bars(A.c,B.c,czk)}
-  else{$('cmpres').textContent=L('none');$('cmpa').innerHTML='';$('cmpb').innerHTML=''}
-}
-
-function use(d){
-  const m=calc(d);data=d;model=m;
-  const b=m.tickets.map(t=>({t,s:t.steps.find(s=>s.k===m.bn)})).filter(o=>o.s).sort((a,b)=>b.s.wait-a.s.wait)[0];
-  sel=(b?b.t:m.tickets[0]).id;render();
-}
-const pick=id=>{sel=id;render();$('detail').scrollIntoView({behavior:'smooth',block:'start'})};
-document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('xr-lang',lang)}catch(e){}render()}));
-$('rows').addEventListener('click',e=>{const r=e.target.closest('.row');if(r){sel=r.dataset.id;render();if(innerWidth<1020)$('detail').scrollIntoView({behavior:'smooth',block:'start'})}});
-$('tlist').addEventListener('click',e=>{const r=e.target.closest('button');if(r)pick(r.dataset.id)});
-$('rate').addEventListener('input',e=>{rate=+e.target.value;render()});
-$('price').addEventListener('input',e=>{price=+e.target.value;render()});
-$('json').value=JSON.stringify(SAMPLE,null,1);
-$('load').addEventListener('click',()=>{$('err').textContent='';try{const d=JSON.parse($('json').value);if(!Array.isArray(d.tickets)||!d.tickets.length)throw 0;use(d)}catch(e){$('err').textContent=L('err')}});
-$('reset').addEventListener('click',()=>{$('err').textContent='';$('json').value=JSON.stringify(SAMPLE,null,1);use(SAMPLE)});
-$('json').addEventListener('input',()=>{$('err').textContent=''});
-use(SAMPLE);
-const ab=$('ab'),abB=$('abBtn');
-const abSet=(o,f)=>{ab.hidden=!o;abB.setAttribute('aria-expanded',o);if(o)$('abX').focus();else if(f)abB.focus()};
-abB.addEventListener('click',()=>abSet(ab.hidden,1));
-$('abX').addEventListener('click',()=>abSet(false,1));
-$('abC').addEventListener('click',()=>abSet(false,1));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ab.hidden)abSet(false,1)});
-document.addEventListener('click',e=>{if(!ab.hidden&&!ab.contains(e.target)&&!abB.contains(e.target))abSet(false)});
-}
-</script>
+<script src="js/i18n.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
