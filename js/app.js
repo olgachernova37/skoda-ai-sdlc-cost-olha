@@ -24,9 +24,13 @@ new MutationObserver(() => {
   let data = SAMPLE,
     model = null,
     sel = null,
+    story = null,
+    exStep = 1,
+    gaugeDone = false,
     rate = 700,
     price = 250;
   const $ = (id) => document.getElementById(id);
+  const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const esc = (s) =>
     String(s ?? "").replace(
       /[&<>"']/g,
@@ -55,7 +59,7 @@ new MutationObserver(() => {
   const dm = (t) => new Intl.DateTimeFormat(LOC[lang], { day: "numeric", month: "numeric" }).format(t);
   const clock = (t) => new Intl.DateTimeFormat(LOC[lang], { hour: "2-digit", minute: "2-digit" }).format(t);
   const money = (ms, tok) => (ms / 36e5) * rate + (tok * price) / 1e6;
-  const ticks = (n) => {
+  const plur = (n, base) => {
     const a = n % 10,
       b = n % 100,
       k =
@@ -74,8 +78,9 @@ new MutationObserver(() => {
             : n === 1
               ? 1
               : 5;
-    return n + " " + L("tick" + k);
+    return n + " " + L(base + k);
   };
+  const ticks = (n) => plur(n, "tick");
   const nice = (v) => {
     if (v <= 0) return 1;
     const p = 10 ** Math.floor(Math.log10(v)),
@@ -185,6 +190,9 @@ new MutationObserver(() => {
     document.querySelectorAll("[data-i-alt]").forEach((e) => {
       e.alt = L(e.dataset.iAlt);
     });
+    document.querySelectorAll("[data-i-label]").forEach((e) => {
+      e.setAttribute("aria-label", L(e.dataset.iLabel));
+    });
     document
       .querySelectorAll("[data-lang]")
       .forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
@@ -200,6 +208,8 @@ new MutationObserver(() => {
       aiPct = tot ? (ac / tot) * 100 : 0,
       pct = nf(aiPct, 1) + " %";
     $("finding").textContent = L("f_" + m.bn);
+    renderStory();
+    renderEx();
     $("abBtn").setAttribute("aria-label", L("ab_h"));
     $("abBtn").title = L("ab_h");
     $("abX").setAttribute("aria-label", L("ab_close"));
@@ -237,7 +247,7 @@ new MutationObserver(() => {
       const n = P(av, r - 22),
         pct = nf(g * 100, 0) + " %";
       $("gauge").innerHTML =
-        `<title id="gt">${esc(L("lg_wait"))} ${pct}</title><path d="${A(a0, a0 + sw, r)}" fill="none" stroke="#eadfd2" stroke-width="9"/><path d="${A(a0, av, r)}" fill="none" stroke="#d0453f" stroke-width="9"/>${t}<text x="${cx}" y="${cy - 38}" text-anchor="middle" font-size="12" fill="#5d6878" font-family="Onest,sans-serif">${esc(L("lg_wait"))}</text><text x="${cx}" y="${cy - 10}" text-anchor="middle" font-size="28" font-weight="600" fill="#d0453f" font-family="Unbounded,Onest,sans-serif">${pct}</text><line x1="${cx}" y1="${cy}" x2="${n[0]}" y2="${n[1]}" stroke="#1f2a37" stroke-width="2.5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="#ffffff" stroke="#1f2a37" stroke-width="2"/>`;
+        `<title id="gt">${esc(L("lg_wait"))} ${pct}</title><path d="${A(a0, a0 + sw, r)}" fill="none" stroke="#eadfd2" stroke-width="9"/><path class="ga" d="${A(a0, av, r)}" fill="none" stroke="#d0453f" stroke-width="9"/>${t}<text x="${cx}" y="${cy - 38}" text-anchor="middle" font-size="12" fill="#5d6878" font-family="Onest,sans-serif">${esc(L("lg_wait"))}</text><text class="gp" data-v="${(g * 100).toFixed(3)}" x="${cx}" y="${cy - 10}" text-anchor="middle" font-size="28" font-weight="600" fill="#d0453f" font-family="Unbounded,Onest,sans-serif">${pct}</text><line class="gn" data-deg="${(sw * g).toFixed(2)}" style="transform-origin:${cx}px ${cy}px;transform-box:view-box" x1="${cx}" y1="${cy}" x2="${n[0]}" y2="${n[1]}" stroke="#1f2a37" stroke-width="2.5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="#ffffff" stroke="#1f2a37" stroke-width="2"/>`;
     }
     $("hsub").textContent =
       ticks(tk.length) +
@@ -381,6 +391,8 @@ new MutationObserver(() => {
         .join("") +
       `<tr class="tot"><td>${L("c_tot")}</td><td>${dur(t.open)}</td><td>${hm(t.steps.reduce((n, s) => n + s.act, 0))}</td><td>${dur(t.wait)}</td><td>${hm(t.people)}</td><td>${nf(t.tok)}</td><td>${czk(money(t.people, t.tok))}</td></tr></tbody>`;
     const who = (a) => esc(T[lang]["a_" + a] || T.cs["a_" + a] || a);
+    $("sessn").textContent = t.steps.reduce((n, s) => n + s.sessions.length, 0);
+    $("evsn").textContent = t.ev.filter((e) => e.step).length;
     $("sess").innerHTML = t.steps
       .flatMap((s) => s.sessions.map((z) => ({ ...z, k: s.k })))
       .sort((a, b) => a.s - b.s)
@@ -461,8 +473,140 @@ new MutationObserver(() => {
       .filter((o) => o.s)
       .sort((a, b) => b.s.wait - a.s.wait)[0];
     sel = (b ? b.t : m.tickets[0]).id;
+    story = sel;
+    buildBar();
     render();
   }
+
+  // First screen: one ticket told as a story, with open time vs. real work.
+  const storyT = () => model.tickets.find((x) => x.id === story) || model.tickets[0];
+  function buildBar() {
+    const t = model.tickets.find((x) => x.id === story) || model.tickets[0],
+      span = t.end - t.start || 1,
+      x = (v) => ((Math.min(Math.max(v, t.start), t.end) - t.start) / span) * 100;
+    let h = "";
+    const d = new Date(t.start);
+    d.setHours(24, 0, 0, 0);
+    for (; d.getTime() < t.end; d.setDate(d.getDate() + 1)) h += `<u style="left:${x(d.getTime()).toFixed(2)}%"></u>`;
+    t.steps
+      .flatMap((s) => s.union)
+      .sort((a, b) => a[0] - b[0])
+      .forEach((u, i) => {
+        h += `<i style="left:${x(u[0]).toFixed(2)}%;width:${(x(u[1]) - x(u[0])).toFixed(2)}%;animation-delay:${(1.15 + i * 0.09).toFixed(2)}s"></i>`;
+      });
+    $("sbar").innerHTML = h;
+  }
+  function renderStory() {
+    const t = storyT(),
+      days = t.open / 864e5,
+      hrs = t.people / 36e5,
+      dTxt = days >= 1.5 ? plur(Math.round(days), "pd") : dur(t.open),
+      hTxt = hrs >= 2 ? plur(Math.round(hrs), "hr") : hm(t.people);
+    $("story").innerHTML = fill(esc(L("story")), {
+      id: `<b>${esc(t.id)}</b>`,
+      d: `<b class="r">${esc(dTxt)}</b>`,
+      h: `<b class="g">${esc(hTxt)}</b>`,
+    });
+    $("sdays").innerHTML =
+      `<span>${esc(day(t.start))} ${clock(t.start)}</span><span>${esc(day(t.end))} ${clock(t.end)}</span>`;
+    const wp = t.open ? (t.wait / t.open) * 100 : 0;
+    $("sleg").innerHTML =
+      `<span><i class="dot" style="background:var(--grn)"></i>${esc(L("lg_work"))} ${nf(100 - Math.round(wp))} %</span><span><i class="dot" style="background:#f5d8d6;box-shadow:inset 0 0 0 1px #e7b3af"></i>${esc(L("lg_wait"))} ${nf(Math.round(wp))} %</span>`;
+  }
+
+  // "How we solve it": each step button shows a live example on the story ticket.
+  const DOT = { start: "#1f2a37", pr: "#1f2a37", commit: "var(--blue)", ai: "var(--yel)" };
+  function renderEx() {
+    const t = storyT(),
+      bn = model.bn,
+      mark = (s) => esc(s).replace(esc(t.id), `<mark>${esc(t.id)}</mark>`);
+    $("exh").textContent = fill(L("exh"), { id: t.id, t: tt(t.title) });
+    let h = "";
+    if (exStep === 1) {
+      const c = t.ev.find((e) => e.type === "commit"),
+        a = t.ev.find((e) => e.type === "ai");
+      h =
+        `<div class="idl"><span class="src">Jira</span><code>${mark(t.id + " · " + tt(t.title))}</code><span class="mut">${esc(L("e1j"))}</span></div>` +
+        (c
+          ? `<div class="idl"><span class="src">Git</span><code>${mark(t.id + " " + c.x)}</code><span class="mut">${esc(L("e1g"))}</span></div>`
+          : "") +
+        (a
+          ? `<div class="idl"><span class="src">AI</span><code>${mark(t.id + " | " + (a.y || ""))}</code><span class="mut">${esc(L("e1a"))} · ${esc(fill(L("e1tok"), { n: nf(+a.x || 0) }))}</span></div>`
+          : "") +
+        `<p class="note">${esc(L("e1n"))}</p>`;
+    } else if (exStep === 2) {
+      const st = t.steps[0],
+        z = st.sessions.slice().sort((a, b) => a.s - b.s)[0],
+        evs = t.ev.filter((e) => e.actor === z.a && e.t >= z.s && e.t <= z.e),
+        lo = z.s - 10 * M,
+        hi = z.e + 10 * M,
+        x = (v) => (((v - lo) / (hi - lo)) * 100).toFixed(2),
+        next = t.ev.find((e) => e.actor === z.a && e.t > z.e);
+      h =
+        `<div class="mt"><span class="edge" style="left:${x(z.s)}%">${clock(z.s)}</span><span class="edge r" style="left:${x(z.e)}%">${clock(z.e)}</span><div class="band" style="left:${x(z.s)}%;width:${(x(z.e) - x(z.s)).toFixed(2)}%"></div>` +
+        evs
+          .map(
+            (e) =>
+              `<span class="ev" style="left:${x(e.t)}%;background:${DOT[e.type] || "var(--mut)"}" title="${esc(e.type)}"></span><span class="tm" style="left:${x(e.t)}%">${clock(e.t)}</span>`,
+          )
+          .join("") +
+        `</div><div class="mtl"><span><i class="dot" style="background:#1f2a37"></i>${esc(L("e2l1"))}</span><span><i class="dot" style="background:var(--blue)"></i>${esc(L("e2l2"))}</span><span><i class="dot" style="background:var(--yel)"></i>${esc(L("e2l3"))}</span><span><i class="dot" style="background:#d6efdf;box-shadow:inset 0 0 0 1px var(--grn)"></i>${esc(L("lg_work"))}</span></div>` +
+        `<p class="note">${esc(fill(L("e2n"), { n: plur(evs.length, "pe"), a: clock(z.s), b: clock(z.e), d: hm(z.e - z.s) }))}${next ? " " + esc(fill(L("e2x"), { t: day(next.t) + " " + clock(next.t) })) : ""}</p>`;
+    } else if (exStep === 3) {
+      const mx = Math.max(...t.steps.map((s) => s.open)) || 1,
+        top = t.steps.slice().sort((a, b) => b.wait - a.wait)[0];
+      h =
+        t.steps
+          .map((s) => {
+            const hot = s === top;
+            return `<div class="wr${hot ? " hot" : ""}"><div class="wn"><span class="dot" style="background:var(--${s.k})"></span>${esc(L("s_" + s.k))}</div><div class="wb"><i style="width:${((s.open / mx) * 100).toFixed(1)}%"><b style="width:${(s.open ? (s.act / s.open) * 100 : 0).toFixed(1)}%"></b></i></div><div class="wv">${esc(L("c_open"))} ${esc(dur(s.open))} · ${esc(L("c_act"))} ${esc(hm(s.act))} · <span class="r">${esc(L("c_wait"))} ${esc(dur(s.wait))}</span>${hot ? " · " + esc(L("e3hot")) : ""}</div></div>`;
+          })
+          .join("") +
+        `<p class="note">${esc(fill(L("e3n"), { s: L("s_" + top.k), w: dur(top.wait), a: hm(top.act) }))}</p>`;
+    } else {
+      const hrs = t.people / 36e5,
+        pc = hrs * rate,
+        ac = (t.tok * price) / 1e6;
+      h =
+        `<div class="fm"><div><span>${esc(L("e4p"))}</span><code>${nf(hrs, 1)} ${esc(L("uh"))} × ${esc(czk(rate) + L("perh"))}</code><span class="v">${esc(czk(pc))}</span></div>` +
+        `<div><span>${esc(L("e4a"))}</span><code>${esc(fill(L("e4tok"), { n: nf(t.tok), p: czk(price) }))}</code><span class="v">${esc(czk(ac))}</span></div>` +
+        `<div class="tt"><span>${esc(L("e4t"))}</span><code></code><span class="v">${esc(czk(pc + ac))}</span></div></div>` +
+        `<p class="note">${esc(L("e4n"))} <span class="ink">${esc(L("p_" + bn))}</span></p>`;
+    }
+    $("ex").innerHTML =
+      `<p class="exd"><b>${esc(L("s" + exStep + "h"))}.</b> ${esc(L("s" + exStep))}</p>` + h;
+  }
+  const stps = [...document.querySelectorAll(".stp")];
+  function setStep(n, focus) {
+    exStep = n;
+    stps.forEach((b) => {
+      const on = +b.dataset.step === n;
+      b.setAttribute("aria-selected", on);
+      b.tabIndex = on ? 0 : -1;
+      if (on && focus) b.focus();
+    });
+    $("ex").setAttribute("aria-labelledby", "stp" + n);
+    renderEx();
+    if (!RM) {
+      const x = $("ex");
+      x.classList.remove("sw");
+      void x.offsetWidth;
+      x.classList.add("sw");
+    }
+  }
+  stps.forEach((b) => b.addEventListener("click", () => setStep(+b.dataset.step)));
+  document.querySelector(".steps").addEventListener("keydown", (e) => {
+    const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (k) {
+      e.preventDefault();
+      const cur = +(e.target.closest(".stp") || {}).dataset?.step || exStep;
+      setStep(((cur - 1 + k + 4) % 4) + 1, true);
+    } else if (e.key === "Home" || e.key === "End") {
+      e.preventDefault();
+      setStep(e.key === "Home" ? 1 : 4, true);
+    }
+  });
+  stps.forEach((b) => (b.tabIndex = b.getAttribute("aria-selected") === "true" ? 0 : -1));
   const pick = (id) => {
     sel = id;
     render();
@@ -534,4 +678,100 @@ new MutationObserver(() => {
   document.addEventListener("click", (e) => {
     if (!ab.hidden && !ab.contains(e.target) && !abB.contains(e.target)) abSet(false);
   });
+
+  // Accordions open and close with a short height animation.
+  document.addEventListener("click", (e) => {
+    const sm = e.target.closest("details.acc > summary");
+    if (!sm || RM) return;
+    const d = sm.parentElement,
+      b = d.querySelector(":scope > .acc-b");
+    if (!b || !b.animate || d.dataset.anim) return;
+    e.preventDefault();
+    d.dataset.anim = 1;
+    b.style.overflow = "hidden";
+    const done = () => {
+      b.style.overflow = "";
+      delete d.dataset.anim;
+    };
+    if (d.open) {
+      const a = b.animate([{ height: b.offsetHeight + "px", opacity: 1 }, { height: "0px", opacity: 0 }], {
+        duration: 220,
+        easing: "ease",
+      });
+      a.onfinish = () => {
+        d.open = false;
+        done();
+      };
+    } else {
+      d.open = true;
+      b.animate([{ height: "0px", opacity: 0 }, { height: b.offsetHeight + "px", opacity: 1 }], {
+        duration: 280,
+        easing: "ease",
+      }).onfinish = done;
+    }
+  });
+
+  // Slide thumbnails open full size in a viewer.
+  const lb = $("lb");
+  let lbFrom = null;
+  const lbSet = (b) => {
+    if (b) {
+      lbFrom = b;
+      $("lbi").src = b.dataset.src;
+      $("lbi").alt = b.querySelector("img").alt;
+      $("lbc").textContent = L(b.dataset.cap);
+      lb.hidden = false;
+      document.documentElement.classList.add("lbo");
+      $("lbx").focus();
+    } else if (!lb.hidden) {
+      lb.hidden = true;
+      document.documentElement.classList.remove("lbo");
+      if (lbFrom) lbFrom.focus();
+    }
+  };
+  document.querySelectorAll(".th").forEach((b) => b.addEventListener("click", () => lbSet(b)));
+  $("lbx").addEventListener("click", () => lbSet(null));
+  lb.addEventListener("click", (e) => {
+    if (e.target !== $("lbi")) lbSet(null);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") lbSet(null);
+    else if (e.key === "Tab" && !lb.hidden) {
+      e.preventDefault();
+      $("lbx").focus();
+    }
+  });
+
+  // The waiting gauge sweeps up once, the first time it scrolls into view.
+  if (!RM && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (es) => {
+        if (!es.some((x) => x.isIntersecting) || gaugeDone) return;
+        gaugeDone = true;
+        io.disconnect();
+        const g = $("gauge"),
+          arc = g.querySelector(".ga"),
+          nd = g.querySelector(".gn"),
+          pv = g.querySelector(".gp");
+        if (!arc || !nd || !arc.animate) return;
+        const len = arc.getTotalLength(),
+          o = { duration: 1300, easing: "cubic-bezier(.2,.7,.2,1)" };
+        arc.animate([{ strokeDasharray: `0 ${len + 2}` }, { strokeDasharray: `${len} ${len + 2}` }], o);
+        nd.animate([{ transform: `rotate(${-nd.dataset.deg}deg)` }, { transform: "rotate(0deg)" }], o);
+        if (pv) {
+          const v = +pv.dataset.v,
+            t0 = performance.now();
+          const step = (now) => {
+            const p = Math.min(1, (now - t0) / 1300),
+              q = 1 - Math.pow(1 - p, 3);
+            if (pv.isConnected) pv.textContent = nf(v * q, 0) + " %";
+            if (p < 1 && pv.isConnected) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        }
+      },
+      { threshold: 0.6 },
+    );
+    io.observe($("gauge"));
+  }
 }

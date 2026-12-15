@@ -18,29 +18,33 @@
 </div></div></header>
 
 <section class="w intro" id="problem">
-  <div class="card prob">
-    <div>
-      <h1 data-i="ph1">Kolik skutečně stojí krok vývoje s AI? Dnes to nikdo neví.</h1>
-      <p class="lead" data-i="plead">Týmy používají GitHub Copilot, Claude Code a další nástroje AI. Data jsou v Jiře, Confluence, Gitu i v lozích AI – ale neukazují, kolik času a peněz stojí jednotlivé kroky vývoje.</p>
-      <ol class="plist">
-        <li><b data-i="p1h">Čas v Jiře není skutečná práce</b><span data-i="p1">Worklogy se zapisují ručně a často nepřesně.</span></li>
-        <li><b data-i="p2h">Otevřený úkol ≠ práce</b><span data-i="p2">Úkol může být otevřený týdny, i když na něm nikdo nepracuje.</span></li>
-        <li><b data-i="p3h">Práce a čekání se míchají</b><span data-i="p3">Závislosti, schvalování, fronty na testy, priority a přerušení vypadají v Jiře jako práce.</span></li>
-        <li><b data-i="p4h">Cena AI není cena kroku</b><span data-i="p4">Tokeny, infrastruktura a licence ukazují, kolik stojí AI – ne kolik stál celý krok.</span></li>
-        <li><b data-i="p5h">Přínos AI nikdo nezná</b><span data-i="p5">Nevíme, kolik času a peněz AI ušetří – nebo naopak přidá.</span></li>
-      </ol>
+  <div class="card hero2">
+    <div class="htext">
+      <h1 data-i="hh1">Skutečné náklady vývoje: lidé a AI dohromady</h1>
+      <p class="hq" data-i="hq">Kolik skutečně stojí vývoj jedné funkce?</p>
+      <p class="story" id="story"></p>
+      <div class="sbar" id="sbar" aria-hidden="true"></div>
+      <div class="sdays" id="sdays" aria-hidden="true"></div>
+      <div class="sleg" id="sleg"></div>
+      <div class="ps">
+        <div class="psb p"><b data-i="hp">Problém</b><span data-i="hpt">Jira ukazuje, jak dlouho je úkol otevřený, ne kolik se na něm opravdu pracovalo. A cena tokenů AI neřekne, kolik stál celý krok.</span></div>
+        <div class="psb s"><b data-i="hs">Řešení</b><span data-i="hst">Ticket X-Ray propojí Jiru, Git a nástroje AI přes ID úkolu a z událostí spočítá práci, čekání a cenu každého kroku – lidí i AI dohromady.</span></div>
+      </div>
+      <a class="cue" href="#solve" data-i="cue">Jak to řešíme ↓</a>
     </div>
     <img class="art" src="assets/hero.svg" width="520" height="360" alt="Člověk a AI asistent pracují na jednom úkolu" data-i-alt="art">
   </div>
-  <div class="card sol">
+  <div class="card sol" id="solve">
     <div class="solh"><h2 data-i="sh">Jak to řešíme</h2><p data-i="slead">Jedno ID úkolu propojí Jiru, Git a nástroje AI. Z událostí pak spočítáme práci, čekání a cenu každého kroku.</p></div>
-    <ol class="steps">
-      <li><b data-i="s1h">Jedno ID všude</b><span data-i="s1">Commity, pull requesty a prompty AI nesou ID úkolu z Jiry.</span></li>
-      <li><b data-i="s2h">Práce z událostí</b><span data-i="s2">Události do 30 minut od sebe tvoří jeden úsek práce. Nic se nezapisuje ručně.</span></li>
-      <li><b data-i="s3h">Čekání zvlášť</b><span data-i="s3">Čas kroku mínus práce = čekání. Úzké místo je hned vidět.</span></li>
-      <li><b data-i="s4h">Cena a pilot</b><span data-i="s4">Hodiny × sazba + tokeny × cena. Pak pilot s AI tam, kde se nejvíc čeká.</span></li>
-    </ol>
-    <a class="more" href="#how" data-i="more">Podrobnosti v sekci Jak to funguje ↓</a>
+    <div class="steps" role="tablist" aria-label="Jak to řešíme">
+      <button type="button" class="stp" id="stp1" role="tab" data-step="1" aria-selected="true" aria-controls="ex"><span class="n">1</span><b data-i="s1h">Jedno ID všude</b><span class="d" data-i="s1">Commity, pull requesty a prompty AI nesou ID úkolu z Jiry.</span></button>
+      <button type="button" class="stp" id="stp2" role="tab" data-step="2" aria-selected="false" aria-controls="ex"><span class="n">2</span><b data-i="s2h">Práce z událostí</b><span class="d" data-i="s2">Události do 30 minut od sebe tvoří jeden úsek práce. Nic se nezapisuje ručně.</span></button>
+      <button type="button" class="stp" id="stp3" role="tab" data-step="3" aria-selected="false" aria-controls="ex"><span class="n">3</span><b data-i="s3h">Čekání zvlášť</b><span class="d" data-i="s3">Čas kroku mínus práce = čekání. Úzké místo je hned vidět.</span></button>
+      <button type="button" class="stp" id="stp4" role="tab" data-step="4" aria-selected="false" aria-controls="ex"><span class="n">4</span><b data-i="s4h">Cena a pilot</b><span class="d" data-i="s4">Hodiny × sazba + tokeny × cena. Pak pilot s AI tam, kde se nejvíc čeká.</span></button>
+    </div>
+    <p class="exh" id="exh"></p>
+    <div class="ex" id="ex" role="tabpanel" aria-labelledby="stp1"></div>
+    <a class="more" href="#how" data-i="morel">Podrobnosti v sekci Jak to funguje ↓</a>
   </div>
 </section>
 
@@ -96,8 +100,8 @@
     <div class="scroll"><table class="stack" id="dt"></table></div>
   </div>
   <div class="two">
-    <div class="card"><h3 data-i="sessh">Úseky práce</h3><p class="mut sm" data-i="sessrule">Události, mezi kterými je nejvýš 30 min, tvoří jeden úsek. K úseku se přidá 15 min před první a po poslední události.</p><ul class="list" id="sess"></ul></div>
-    <div class="card"><h3 data-i="evh">Události s ID úkolu</h3><p class="mut sm" data-i="evrule">Commity, pull requesty, review, prompty AI a testy – vše nese ID úkolu, takže se samo přiřadí ke správnému kroku.</p><ul class="list" id="evs"></ul></div>
+    <details class="acc"><summary><span data-i="sessh">Úseky práce</span> <span class="cnt" id="sessn"></span></summary><div class="acc-b"><p class="mut sm" data-i="sessrule">Události, mezi kterými je nejvýš 30 min, tvoří jeden úsek. K úseku se přidá 15 min před první a po poslední události.</p><ul class="list" id="sess"></ul></div></details>
+    <details class="acc"><summary><span data-i="evh">Události s ID úkolu</span> <span class="cnt" id="evsn"></span></summary><div class="acc-b"><p class="mut sm" data-i="evrule">Commity, pull requesty, review, prompty AI a testy – vše nese ID úkolu, takže se samo přiřadí ke správnému kroku.</p><ul class="list" id="evs"></ul></div></details>
   </div>
 </section>
 
@@ -130,27 +134,27 @@
       <div class="arr" aria-hidden="true">→</div>
       <div class="box res"><b data-i="resh">Krok úkolu</b><span data-i="resb">čas práce · čekání · cena lidí · cena AI</span></div>
     </div>
+    <details class="acc why"><summary data-i="whyh">Proč to dnes nejde změřit</summary><div class="acc-b"><ol class="plist">
+        <li><b data-i="p1h">Čas v Jiře není skutečná práce</b><span data-i="p1">Worklogy se zapisují ručně a často nepřesně.</span></li>
+        <li><b data-i="p2h">Otevřený úkol ≠ práce</b><span data-i="p2">Úkol může být otevřený týdny, i když na něm nikdo nepracuje.</span></li>
+        <li><b data-i="p3h">Práce a čekání se míchají</b><span data-i="p3">Závislosti, schvalování, fronty na testy, priority a přerušení vypadají v Jiře jako práce.</span></li>
+        <li><b data-i="p4h">Cena AI není cena kroku</b><span data-i="p4">Tokeny, infrastruktura a licence ukazují, kolik stojí AI – ne kolik stál celý krok.</span></li>
+        <li><b data-i="p5h">Přínos AI nikdo nezná</b><span data-i="p5">Nevíme, kolik času a peněz AI ušetří – nebo naopak přidá.</span></li>
+      </ol></div></details>
     <h3 class="gh" data-i="galh">Z prezentace řešení</h3>
-    <div class="gal">
-      <figure class="g-wide">
-        <a href="assets/slide-one-id.webp" target="_blank" rel="noopener"><img src="assets/slide-one-id.webp" width="994" height="553" loading="lazy" alt="Jedno ID úkolu propojí Confluence, Jiru, Git i nástroje AI." data-i-alt="gal1"></a>
-        <figcaption data-i="gal1">Jedno ID úkolu propojí Confluence, Jiru, Git i nástroje AI.</figcaption>
-      </figure>
-      <figure>
-        <a href="assets/slide-ai-sdlc.webp" target="_blank" rel="noopener"><img src="assets/slide-ai-sdlc.webp" width="1536" height="991" loading="lazy" alt="Kde v procesu vývoje může pomoct AI." data-i-alt="gal2"></a>
-        <figcaption data-i="gal2">Kde v procesu vývoje může pomoct AI.</figcaption>
-      </figure>
-      <figure>
-        <a href="assets/slide-jira-sprint.webp" target="_blank" rel="noopener"><img src="assets/slide-jira-sprint.webp" width="1536" height="1022" loading="lazy" alt="Jak úkoly procházejí sprintem v Jiře – stavy jsou hranice kroků." data-i-alt="gal3"></a>
-        <figcaption data-i="gal3">Jak úkoly procházejí sprintem v Jiře – stavy jsou hranice kroků.</figcaption>
-      </figure>
+    <p class="mut sm" data-i="galhint">Klikněte na slajd pro zvětšení.</p>
+    <div class="thumbs">
+      <button type="button" class="th" data-src="assets/slide-one-id.webp" data-cap="gal1"><img src="assets/slide-one-id.webp" width="994" height="553" loading="lazy" alt="Jedno ID úkolu propojí Confluence, Jiru, Git i nástroje AI." data-i-alt="gal1"><span data-i="gal1">Jedno ID úkolu propojí Confluence, Jiru, Git i nástroje AI.</span></button>
+      <button type="button" class="th" data-src="assets/slide-ai-sdlc.webp" data-cap="gal2"><img src="assets/slide-ai-sdlc.webp" width="1536" height="991" loading="lazy" alt="Kde v procesu vývoje může pomoct AI." data-i-alt="gal2"><span data-i="gal2">Kde v procesu vývoje může pomoct AI.</span></button>
+      <button type="button" class="th" data-src="assets/slide-jira-sprint.webp" data-cap="gal3"><img src="assets/slide-jira-sprint.webp" width="1536" height="1022" loading="lazy" alt="Jak úkoly procházejí sprintem v Jiře – stavy jsou hranice kroků." data-i-alt="gal3"><span data-i="gal3">Jak úkoly procházejí sprintem v Jiře – stavy jsou hranice kroků.</span></button>
     </div>
-    <div class="qa">
-      <div><h3 data-i="qu">Jednotka</h3><p data-i="qub">Jeden krok jednoho úkolu (úkol × stav v Jiře). Kroky se sčítají do úkolu, úkoly do funkce.</p></div>
-      <div><h3 data-i="qt">Čas</h3><p data-i="qtb">Z událostí, které vznikají při práci (commity, review, prompty, testy), ne z ručně zapsaných hodin.</p></div>
-      <div><h3 data-i="qc">Cena</h3><p data-i="qcb">Hodiny lidí × sazba + tokeny AI × cena. Čekání se ukazuje zvlášť – je to čas, ne peníze.</p></div>
-      <div><h3 data-i="qa">AI</h3><p data-i="qab">Prompt začíná ID úkolu, takže víme, v kterém kroku se AI použila a kolik to stálo.</p></div>
-      <div><h3 data-i="qr">Proč tomu věřit</h3><p data-i="qrb">Data vznikají automaticky a každé číslo jde rozkliknout až na konkrétní události. Ruční výkazy v Jiře slouží jen pro kontrolu.</p></div>
+    <h3 class="gh" data-i="meash">Jak měříme</h3>
+    <div class="accs">
+      <details class="acc"><summary data-i="qu">Jednotka</summary><div class="acc-b"><p data-i="qub">Jeden krok jednoho úkolu (úkol × stav v Jiře). Kroky se sčítají do úkolu, úkoly do funkce.</p></div></details>
+      <details class="acc"><summary data-i="qt">Čas</summary><div class="acc-b"><p data-i="qtb">Z událostí, které vznikají při práci (commity, review, prompty, testy), ne z ručně zapsaných hodin.</p></div></details>
+      <details class="acc"><summary data-i="qc">Cena</summary><div class="acc-b"><p data-i="qcb">Hodiny lidí × sazba + tokeny AI × cena. Čekání se ukazuje zvlášť – je to čas, ne peníze.</p></div></details>
+      <details class="acc"><summary data-i="qa">AI</summary><div class="acc-b"><p data-i="qab">Prompt začíná ID úkolu, takže víme, v kterém kroku se AI použila a kolik to stálo.</p></div></details>
+      <details class="acc"><summary data-i="qr">Proč tomu věřit</summary><div class="acc-b"><p data-i="qrb">Data vznikají automaticky a každé číslo jde rozkliknout až na konkrétní události. Ruční výkazy v Jiře slouží jen pro kontrolu.</p></div></details>
     </div>
   </div>
 </section>
@@ -183,6 +187,8 @@
   <p data-i="ab_text">Mám magisterský titul v oboru softwarové inženýrství a studuji na 42 Prague. Baví mě zkoušet AI v praxi – při psaní kódu, testování i analýze. S AI nástroji pracuji rychle: tento prototyp jsem s jejich pomocí postavila za jeden den. Navrhuji ve Figmě a zajímá mě UX/UI v autě. Mám řidičský průkaz a jezdím Volkswagenem Golf, takže HMI znám i z místa řidiče.</p>
   <div class="row2"><a href="https://github.com/olgachernova37">GitHub</a><button type="button" class="cl" id="abC" data-i="ab_close">Zavřít</button></div>
 </div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lbc" hidden><button type="button" class="lbx" id="lbx" aria-label="Zavřít" data-i-label="lbclose">×</button><figure><img id="lbi" alt=""><figcaption id="lbc"></figcaption></figure></div>
 
 <script src="js/i18n.js"></script>
 <script src="js/data.js"></script>
